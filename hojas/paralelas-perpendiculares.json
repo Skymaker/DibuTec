@@ -1,0 +1,155 @@
+{
+ "formato": "dibutec-hoja",
+ "version": 1,
+ "titulo": "Lámina 1 · Paralelas y perpendiculares",
+ "hoja": "A4-v",
+ "papel": {
+  "papel": "blanco",
+  "hoja": "A4-v",
+  "margen": false
+ },
+ "elementos": [
+  {
+   "tipo": "rect",
+   "x": 10,
+   "y": 10,
+   "w": 190,
+   "h": 277,
+   "g": 0.7
+  },
+  {
+   "tipo": "dato",
+   "campo": "logo",
+   "x": 13,
+   "y": 13,
+   "w": 20,
+   "h": 20,
+   "borde": false
+  },
+  {
+   "tipo": "texto",
+   "x": 36,
+   "y": 15,
+   "w": 130,
+   "h": 12,
+   "texto": "Lámina 1 · Paralelas y perpendiculares",
+   "tam": 5.5,
+   "negrita": true,
+   "alinear": "izquierda"
+  },
+  {
+   "tipo": "dato",
+   "campo": "nota",
+   "x": 168,
+   "y": 13,
+   "w": 29,
+   "h": 20,
+   "borde": true
+  },
+  {
+   "tipo": "linea",
+   "x1": 10,
+   "y1": 36,
+   "x2": 200,
+   "y2": 36,
+   "g": 0.5
+  },
+  {
+   "tipo": "texto",
+   "x": 15,
+   "y": 41,
+   "w": 180,
+   "h": 20,
+   "texto": "1. Traza por el punto P una recta paralela a la recta r con la escuadra y el cartabón.\n2. Traza por el punto P una recta perpendicular a r.\n3. Nombra las rectas: s (paralela) y t (perpendicular).",
+   "tam": 4
+  },
+  {
+   "tipo": "rect",
+   "x": 15,
+   "y": 65,
+   "w": 180,
+   "h": 180,
+   "g": 0.35,
+   "discontinua": true
+  },
+  {
+   "tipo": "linea",
+   "x1": 10,
+   "y1": 263,
+   "x2": 200,
+   "y2": 263,
+   "g": 0.5
+  },
+  {
+   "tipo": "dato",
+   "campo": "alumno",
+   "x": 12,
+   "y": 265,
+   "w": 124,
+   "h": 10,
+   "borde": true
+  },
+  {
+   "tipo": "dato",
+   "campo": "fecha",
+   "x": 138,
+   "y": 265,
+   "w": 60,
+   "h": 10,
+   "borde": true
+  },
+  {
+   "tipo": "dato",
+   "campo": "nivel",
+   "x": 12,
+   "y": 276,
+   "w": 60,
+   "h": 10,
+   "borde": true
+  },
+  {
+   "tipo": "dato",
+   "campo": "clase",
+   "x": 74,
+   "y": 276,
+   "w": 62,
+   "h": 10,
+   "borde": true
+  },
+  {
+   "tipo": "dato",
+   "campo": "colegio",
+   "x": 138,
+   "y": 276,
+   "w": 60,
+   "h": 10,
+   "borde": true
+  }
+ ],
+ "referencias": {
+  "puntos": [
+   {
+    "id": 1,
+    "x": 110,
+    "y": 120,
+    "etiqueta": "P",
+    "c": "grafito",
+    "g": 0.5
+   }
+  ],
+  "rectas": [
+   {
+    "id": 2,
+    "x1": 35,
+    "y1": 190,
+    "x2": 175,
+    "y2": 175,
+    "nombre": "r",
+    "c": "grafito",
+    "g": 0.5
+   }
+  ],
+  "arcos": [],
+  "sigId": 3
+ }
+}

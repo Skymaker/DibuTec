@@ -26,6 +26,7 @@ Optimizada para **ordenador con ratón** y **tablet táctil**.
 | 15 | Compás dibujado con piezas SVG retocables (`instrumentos/compas/`), con copia incrustada para abrir con doble clic | ✅ Hecha |
 | 16 | Prueba de compás 3D con mecánica (rueda y varilla roscada, patas en sus tornillos), modelo glTF retocable en Blender (`compas3d.html`) | 🧪 Prueba |
 | 17 | Opción «Compás en 3D» en Configuración › Instrumentos: el compás de la aplicación dibujado con el modelo 3D (abertura de 12 a 105,8 mm) | ✅ Hecha |
+| 18 | Hojas de práctica (`hojas/`): diseñarlas en DibuTec (rectángulos, líneas, textos, casillas de datos y referencias dibujadas con los instrumentos), resolverlas y entregarlas en PDF con el menú de compartir del dispositivo | ✅ Hecha |
 
 ---
 

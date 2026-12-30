@@ -141,6 +141,9 @@
   @media (orientation: portrait) and (pointer: coarse) {
     :root { --btn: 46px; --gap: 3px; }
   }
+  /* Pantallas apaisadas poco altas: la barra se aprieta para que quepan todos los botones */
+  @media (orientation: landscape) and (max-height: 960px) { :root { --gap: 3px; } }
+  @media (orientation: landscape) and (max-height: 920px) and (pointer: fine) { :root { --btn: 40px; } }
   /* Interfaz grande (configuración) */
   :root[data-interfaz="grande"] { --btn: 56px; }
   @media (pointer: coarse) { :root[data-interfaz="grande"] { --btn: 62px; } }
@@ -268,6 +271,60 @@
     50% { box-shadow: inset 0 0 0 2px rgba(255, 159, 28, .3), 0 0 0 4px rgba(255, 159, 28, .35); }
   }
   @media (prefers-reduced-motion: reduce) { .btn.sugerido { animation: none; box-shadow: inset 0 0 0 3px #ff9f1c; } }
+
+  /* Hojas de práctica: barra de diseño y tarjeta para resolver (como la tarjeta de los ejercicios) */
+  #lienzo .tarjeta-flotante {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 4;
+    width: min(640px, calc(100% - 20px)); padding: 10px 12px 12px;
+    background: #fff; border: 1px solid var(--borde); border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(30, 32, 50, .22); font-size: 15px;
+  }
+  #lienzo .tarjeta-flotante[hidden] { display: none; }
+  .tarjeta-flotante.minimizado .te-cuerpo { display: none; }
+  .tarjeta-flotante .btn { width: 36px; height: 36px; border-radius: 10px; flex: none; }
+  @media (pointer: coarse) { .tarjeta-flotante .btn { width: 44px; height: 44px; } }
+  .tarjeta-flotante .btn svg { width: 22px; height: 22px; }
+  .te-espacio { flex: 1; }
+  .te-boton.con-icono { display: inline-flex; align-items: center; gap: 8px; }
+  .te-boton.con-icono svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .te-boton.peligro { color: #b03a2e; }
+  .bh-titulo {
+    flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px;
+    font: inherit; font-weight: 700; background: transparent;
+  }
+  .bh-titulo:hover, .bh-titulo:focus { border-color: var(--borde); background: #fff; }
+  .bh-titulo:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
+  .bh-fila, .bh-props { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .bh-props { padding-top: 8px; border-top: 1px solid var(--borde); }
+  .bh-props[hidden] { display: none; }
+  .bh-sep { width: 1px; align-self: stretch; background: var(--borde); margin: 0 4px; }
+  .bh-select {
+    min-height: 36px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 10px; background: #fff;
+    font: inherit; font-size: 14px; color: var(--texto); max-width: 190px;
+  }
+  @media (pointer: coarse) { .bh-select { min-height: 44px; } }
+  .bh-prop { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-suave); }
+  .bh-nota { margin: 8px 2px 0; font-size: 13px; color: var(--texto-suave); line-height: 1.4; }
+  .caja-flotante {
+    position: absolute; z-index: 6; width: min(380px, calc(100% - 16px)); margin: 0;
+    padding: 12px; background: #fff; border: 1px solid var(--borde); border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(30, 32, 50, .25); font-size: 14px;
+  }
+  .caja-flotante label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .caja-flotante input, .caja-flotante textarea {
+    display: block; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 10px;
+    font: inherit; font-size: 16px; resize: vertical;
+  }
+  .caja-flotante input:focus-visible, .caja-flotante textarea:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
+  .caja-flotante .cn-fila { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  .hp-lista { display: grid; gap: 8px; margin-top: 10px; }
+  .hp-item {
+    display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 12px;
+    background: #fff; font: inherit; color: var(--texto); cursor: pointer;
+  }
+  .hp-item span { font-size: 13px; color: var(--texto-suave); }
+  .hp-item:empty { display: none; }
+  @media (hover: hover) { .hp-item:hover { border-color: var(--activo); } }
 
   /* Opciones de la goma y del portaminas (abajo a la izquierda de la hoja) */
   #lienzo .opciones {
@@ -477,6 +534,8 @@
     <canvas id="capa-instrumentos"></canvas>
     <canvas id="lupa" aria-hidden="true"></canvas>
     <section id="tarjeta-ejercicio" aria-live="polite" hidden></section>
+    <section id="barra-hoja" class="tarjeta-flotante" aria-label="Diseño de la hoja de práctica" hidden></section>
+    <section id="tarjeta-hoja" class="tarjeta-flotante" aria-live="polite" hidden></section>
     <div id="opciones-goma" class="opciones" role="toolbar" aria-label="Opciones de la goma" hidden></div>
     <div id="opciones-lapiz" class="opciones" role="toolbar" aria-label="Opciones del portaminas" hidden></div>
     <div id="selector-lapiz" role="dialog" aria-modal="false" hidden></div>
@@ -527,7 +586,15 @@
   <div class="panel-cuerpo" id="ejercicios-cuerpo"></div>
 </aside>
 <input type="file" id="abrir-archivo" accept=".json,application/json" hidden>
+<aside id="panel-hojas" class="panel" role="dialog" aria-modal="true" aria-labelledby="titulo-hojas" aria-hidden="true">
+  <div class="panel-cab">
+    <h2 id="titulo-hojas">Hojas de práctica</h2>
+    <button class="btn cerrar-panel" type="button" aria-label="Cerrar" title="Cerrar (Esc)"></button>
+  </div>
+  <div class="panel-cuerpo" id="hojas-cuerpo"></div>
+</aside>
 <input type="file" id="abrir-ejercicio" accept=".json,application/json" hidden>
+<input type="file" id="abrir-hoja" accept=".json,application/json" hidden>
 <div id="aviso" role="status"></div>
 
 <script>
@@ -645,6 +712,13 @@ const Iconos = (() => {
     ejercicios: `<rect class="a" x="4.5" y="4" width="15" height="17.5" rx="2"/><path d="M9 4V2.5h6V4"/><path d="m8.5 13 2.5 2.5 4.5-5"/>`,
     contraer: `<path d="m6 15 6-6 6 6"/>`,
     expandir: `<path d="m6 9 6 6 6-6"/>`,
+    hojas:    `<path class="a" d="M6 2.5h8.5L19 7v13.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5V7H19"/><path d="M8 11.5h8M8 15h8M8 18.5h5"/>`,
+    seleccionar: `<path class="a" d="M5.5 3.5 18 10.2l-5.6 1.6-2.6 5.5Z"/><path d="m12.4 11.8 5 6.7"/>`,
+    rectangulo: `<rect class="a" x="3.5" y="5.5" width="17" height="13" rx="1"/>`,
+    linea:    `<path d="M5 19 19 5"/><circle class="a" cx="5" cy="19" r="2.2"/><circle class="a" cx="19" cy="5" r="2.2"/>`,
+    texto:    `<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>`,
+    dato:     `<rect class="a" x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M4.8 16a3.2 3.2 0 0 1 6.4 0M14 10h4.5M14 14h4.5"/>`,
+    compartir: `<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1h-2"/>`,
     ayuda:    `<circle class="a" cx="12" cy="12" r="10"/><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4"/><path d="M12 17.5h.01"/>`,
   };
   const out = {};
@@ -1041,15 +1115,18 @@ const Cartela = {
     return !!k && x >= k.fecha[0] && x <= k.fecha[1] && y >= k.y0 && y <= k.y1;
   },
   // Calendario para cambiar la fecha, encima de la casilla de la fecha de la cartela. Empieza en el mes de
-  // hoy (marcado), con el día de la cartela elegido
-  elegirFecha() {
+  // hoy (marcado), con el día de la cartela elegido. opc: { caja (mm), fecha, titulo, alElegir } para usarlo con
+  // otra casilla (las de las hojas de práctica)
+  elegirFecha(opc = {}) {
     this.cerrarCalendario();
-    const k = this.casillas();
+    const kc = this.casillas();
+    const k = opc.caja || (kc && { x0: kc.fecha[0], y0: kc.y0, x1: kc.fecha[1], y1: kc.y1 });
     if (!k) return;
+    const elegida = opc.fecha || this.datos.fecha;
     const cal = this.calendario = document.createElement('div');
     cal.className = 'calendario';
     cal.setAttribute('role', 'dialog');
-    cal.setAttribute('aria-label', 'Fecha de la cartela');
+    cal.setAttribute('aria-label', opc.titulo || 'Fecha de la cartela');
     const hoy = this.hoy(), MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
     const dos = n => String(n).padStart(2, '0'), iso = d => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
     let ver = new Date(hoy + 'T12:00'); ver.setDate(1);
@@ -1068,7 +1145,7 @@ const Cartela = {
         b.type = 'button'; b.className = 'cal-dia'; b.dataset.dia = f; b.textContent = d.getDate();
         if (d.getMonth() !== m) b.classList.add('fuera');
         if (f === hoy) b.classList.add('hoy');
-        if (f === this.datos.fecha) { b.classList.add('elegido'); b.setAttribute('aria-pressed', 'true'); }
+        if (f === elegida) { b.classList.add('elegido'); b.setAttribute('aria-pressed', 'true'); }
         b.setAttribute('aria-label', `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`);
         rej.appendChild(b);
       }
@@ -1077,7 +1154,10 @@ const Cartela = {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.mes) { ver.setMonth(ver.getMonth() + Number(b.dataset.mes)); pintar(); return; }
-      if (b.dataset.dia) { this.ponerFecha(b.dataset.dia); UI.mensaje(`Fecha de la cartela: ${this.fechaTexto()}.`); }
+      if (b.dataset.dia) {
+        if (opc.alElegir) opc.alElegir(b.dataset.dia);
+        else { this.ponerFecha(b.dataset.dia); UI.mensaje(`Fecha de la cartela: ${this.fechaTexto()}.`); }
+      }
       this.cerrarCalendario();
     });
     cal.addEventListener('pointerdown', e => e.stopPropagation());
@@ -1085,7 +1165,7 @@ const Cartela = {
     document.body.appendChild(cal);
     // Encima de la casilla de la fecha (si no cabe, debajo), centrado en ella y dentro de la ventana
     const r = Capas.contenedor.getBoundingClientRect();
-    const p0 = Vista.aPantalla(k.fecha[0], k.y0), p1 = Vista.aPantalla(k.fecha[1], k.y1);
+    const p0 = Vista.aPantalla(k.x0, k.y0), p1 = Vista.aPantalla(k.x1, k.y1);
     const cw = cal.offsetWidth, ch = cal.offsetHeight, vw = innerWidth, vh = innerHeight;
     const cx = r.left + (p0.x + p1.x) / 2;
     let top = r.top + p0.y - ch - 8;
@@ -1144,7 +1224,7 @@ const Cartela = {
   },
   // Rectángulo de la cartela (mm): abajo a la derecha, apoyada en el marco
   caja() {
-    if (!this.datos.activa) return null;
+    if (!this.datos.activa || Hojas.modo) return null;   // las hojas de práctica llevan sus propias casillas
     const mg = Hoja.margen, w = Math.min(120, Hoja.ancho * 0.45), h = 30;
     return { x0: Hoja.ancho - mg - w, y0: Hoja.alto - mg - h, x1: Hoja.ancho - mg, y1: Hoja.alto - mg };
   },
@@ -1385,10 +1465,13 @@ const Vista = {
     const { w, h } = Capas;
     if (!w || !h) return;
     const pad = Math.min(w, h) < 500 ? 12 : 32;
-    this.escala = Math.min((w - 2 * pad) / Hoja.ancho, (h - 2 * pad) / Hoja.alto);
+    // La barra de diseño o la tarjeta de una hoja de práctica no deben tapar la parte de arriba de la hoja
+    const t = typeof Hojas !== 'undefined' && Hojas.modo && document.querySelector('#lienzo .tarjeta-flotante:not([hidden])');
+    const arriba = t ? Math.max(0, t.offsetTop + t.offsetHeight + 8 - pad) : 0;
+    this.escala = Math.min((w - 2 * pad) / Hoja.ancho, (h - 2 * pad - arriba) / Hoja.alto);
     this.min = this.escala * 0.5;
     this.ox = (w - Hoja.ancho * this.escala) / 2;
-    this.oy = (h - Hoja.alto * this.escala) / 2;
+    this.oy = arriba + (h - arriba - Hoja.alto * this.escala) / 2;
     Render.cambioVista();
   },
   // Impide que la hoja se pierda fuera de la pantalla
@@ -1463,7 +1546,7 @@ const Render = {
   pintar() {
     const p = this.pendiente;
     // Primero se comprueba el ejercicio: puede poner nombres, y tienen que verse en este mismo repintado
-    if (p.dibujo || p.instrumentos) { Guardado.programar(); Ejercicio.comprobar(); }
+    if (p.dibujo || p.instrumentos) { Guardado.programar(); Ejercicio.comprobar(); Hojas.programarGuardado(); }
     this.programado = false;
     const q = { papel: p.papel, dibujo: p.dibujo, instrumentos: p.instrumentos || p.animacion };
     p.papel = p.dibujo = p.instrumentos = p.animacion = false;   // «animacion»: solo repintar, sin comprobar el ejercicio
@@ -1493,6 +1576,7 @@ const Render = {
     Papel.dibujar(m, { x0: v0.x, y0: v0.y, x1: v1.x, y1: v1.y });
     this.margen(m);
     Cartela.dibujar(m);
+    Hojas.dibujar(m);
   },
   margen(m) {
     if (!Config.get('margen')) return;
@@ -1551,11 +1635,14 @@ const Escena = {
   datos() {
     const inst = Instrumentos.lista.map(i => ({ tipo: i.tipo, x: i.x, y: i.y, rot: i.rot, r: i.r,
       bloqueado: i.bloqueado, colocado: i.colocado, visible: i.visible, levantada: i.levantada, volteado: i.volteado }));
-    return JSON.stringify({ puntos: this.puntos, rectas: this.rectas, arcos: this.arcos, sigId: this.sigId, instrumentos: inst });
+    const hoja = Hojas.modo === 'diseno' ? { hoja: Hojas.diseno.elementos } : {};   // para deshacer también al diseñar
+    return JSON.stringify({ puntos: this.puntos, rectas: this.rectas, arcos: this.arcos, sigId: this.sigId, instrumentos: inst, ...hoja });
   },
   // completo = también la visibilidad y el orden de los instrumentos (al abrir un dibujo)
   cargarDatos(json, completo = false) {
-    const d = this.limpiar(typeof json === 'string' ? JSON.parse(json) : json);
+    const bruto = typeof json === 'string' ? JSON.parse(json) : json;
+    if (Hojas.modo === 'diseno' && bruto && Array.isArray(bruto.hoja)) Hojas.restaurarElementos(bruto.hoja);
+    const d = this.limpiar(bruto);
     this.puntos = d.puntos; this.rectas = d.rectas; this.arcos = d.arcos;
     this.sigId = d.sigId;
     const fin = Number.isFinite;
@@ -1596,6 +1683,8 @@ const Escena = {
     for (const o of [...puntos, ...rectas, ...arcos]) { if (!o.id) o.id = sigId++; sigId = Math.max(sigId, o.id + 1); }
     return { puntos, rectas, arcos, sigId, instrumentos: lista(d.instrumentos) };
   },
+  // Lo dado por un ejercicio o una hoja de práctica no se puede borrar mientras se resuelve
+  protegido(o) { return !!o.dado && (!!Ejercicio.def || Hojas.modo === 'resolver'); },
   estaVacia() { return !this.puntos.length && !this.rectas.length && !this.arcos.length; },
   vaciar() { this.puntos = []; this.rectas = []; this.arcos = []; Render.pedir('dibujo', 'instrumentos'); },
 
@@ -1650,7 +1739,7 @@ const Escena = {
   // Elemento más cercano dentro de «radio» mm; los puntos tienen preferencia
   // Goma a trozos: quita lo que cae dentro del círculo (x, y, R). Devuelve si ha cambiado algo
   borrarDisco(x, y, R, protegerDados) {
-    const libre = o => !(protegerDados && o.dado && Ejercicio.def);
+    const libre = o => !(protegerDados && this.protegido(o));
     const minimo = Math.max(0.15, 1.5 / Vista.escala);     // los restos más cortos desaparecen
     let cambio = false;
     const puntos = this.puntos.filter(p => !(libre(p) && Geom.dist(p.x, p.y, x, y) <= R));
@@ -1677,7 +1766,7 @@ const Escena = {
     let mejor = null;
     const probar = (tipo, obj, d) => {
       if (d > radio) return;
-      if (protegerDados && obj.dado && Ejercicio.def) return;
+      if (protegerDados && this.protegido(obj)) return;
       const peso = tipo === 'punto' ? d * 0.5 : d;
       if (!mejor || peso < mejor.peso) mejor = { tipo, obj, d, peso };
     };
@@ -2225,6 +2314,7 @@ const Acciones = {
   lapiz: Lapiz,
   goma: Goma,
   nombrar: Nombrar,
+  get hoja() { return Hojas; },   // Hojas se define más abajo
   actual() { return this[App.herramienta] || null; },
   cancelarActual() {
     const a = this.actual();
@@ -4331,12 +4421,13 @@ const Herramientas = [
   { id: 'transportador', nombre: 'Transportador',  tecla: 'A', icono: 'transportador', instrumento: true,   fase: 6 },
   { id: 'goma',          nombre: 'Goma',           tecla: 'B', icono: 'goma',          cursor: 'precision', fase: 2 },
   { id: 'nombrar',       nombre: 'Nombrar puntos y líneas', tecla: 'N', icono: 'nombrar', cursor: 'precision', fase: 2 },
+  { id: 'hoja',          nombre: 'Diseñar la hoja de práctica', icono: 'hojas', cursor: 'precision', oculta: true },   // sin botón: va en la barra de diseño
 ];
 
 const App = {
   herramienta: 'lapiz',
   // La goma y Nombrar trabajan por debajo de los instrumentos
-  debajo() { return this.herramienta === 'goma' || this.herramienta === 'nombrar'; },
+  debajo() { return this.herramienta === 'goma' || this.herramienta === 'nombrar' || this.herramienta === 'hoja'; },
   seleccionar(id) {
     const h = Herramientas.find(t => t.id === id);
     if (!h) return;
@@ -4351,7 +4442,8 @@ const App = {
     this.herramienta = id;
     UI.marcarHerramienta(id);
     Entrada.actualizarCursor();
-    UI.mensaje(this.ayudas[id] || `${h.nombre}: llegará en la fase ${h.fase}. Mientras tanto, puedes marcar puntos y mover la hoja.`);
+    if (id !== 'hoja') UI.mensaje(this.ayudas[id] || `${h.nombre}: llegará en la fase ${h.fase}. Mientras tanto, puedes marcar puntos y mover la hoja.`);
+    Hojas.marcarSub();
     Render.pedir('instrumentos');
   },
   ayudas: {
@@ -4477,8 +4569,9 @@ const Entrada = {
       }
     }
 
-    // Fecha de la cartela: al soltar encima se abre el calendario
-    if (e.button === 0 && !this.accion && !this.espacio && App.herramienta !== 'mover' && Cartela.enFecha(info.x, info.y)) {
+    // Fecha de la cartela o casilla de datos de una hoja de práctica: al soltar encima se abre para escribir
+    if (e.button === 0 && !this.accion && !this.espacio && App.herramienta !== 'mover' && App.herramienta !== 'hoja' &&
+        (Cartela.enFecha(info.x, info.y) || Hojas.campoEn(info.x, info.y))) {
       e.preventDefault();
       this.fechaPendiente = e.pointerId;
       return;
@@ -4519,7 +4612,7 @@ const Entrada = {
       if (e.pointerType === 'touch' || this.arrastre || this.espacio) return;
       const info = this.info(e, p);
       const hit = !App.debajo() && Instrumentos.tocar(info, App.herramienta === 'lapiz');
-      this.cursorInstrumento(hit || (App.herramienta !== 'mover' && Cartela.enFecha(info.x, info.y) ? { modo: 'candado' } : null));
+      this.cursorInstrumento(hit || (App.herramienta !== 'mover' && App.herramienta !== 'hoja' && (Cartela.enFecha(info.x, info.y) || Hojas.campoEn(info.x, info.y)) ? { modo: 'candado' } : null));
       const acc = Acciones.actual();
       if (acc) { if (hit) acc.salir(); else acc.pasar(info); }
       return;
@@ -4557,7 +4650,9 @@ const Entrada = {
     if (this.fechaPendiente === e.pointerId) {
       this.fechaPendiente = null;
       const p = this.local(e), m = Vista.aMundo(p.x, p.y);
+      const campo = e.type === 'pointerup' && Hojas.campoEn(m.x, m.y);
       if (e.type === 'pointerup' && Cartela.enFecha(m.x, m.y)) Cartela.elegirFecha();
+      else if (campo) Hojas.editarCampo(campo);
       return;
     }
     if (e.pointerType === 'touch') Lupa.ocultar();
@@ -4643,6 +4738,7 @@ const Entrada = {
       return;
     }
     if (e.altKey) return;
+    if (Hojas.tecla(e)) { e.preventDefault(); return; }
     if (k === 'Escape') { if (SelectorLapiz.abierto) { SelectorLapiz.cerrar(true); return; } Acciones.cancelarActual(); return; }
     if (k === '?' || k === 'F1') { UI.abrirPanel('ayuda'); e.preventDefault(); return; }
     if (k === 'l' || k === 'L') {
@@ -4710,7 +4806,7 @@ const UI = {
     // Herramientas de mano y, aparte, los instrumentos (se muestran u ocultan)
     for (const instr of [false, true]) {
       const g = grupo();
-      for (const h of Herramientas.filter(t => !!t.instrumento === instr)) {
+      for (const h of Herramientas.filter(t => !!t.instrumento === instr && !t.oculta)) {
         g.appendChild(this.crearBoton({
           id: h.id, nombre: instr ? `${h.nombre} (mostrar u ocultar)` : h.nombre, tecla: h.tecla, icono: h.icono, conmutable: true,
           alPulsar: () => App.seleccionar(h.id),
@@ -4736,6 +4832,7 @@ const UI = {
     const gConf = grupo();
     gConf.append(
       this.crearBoton({ nombre: 'Ejercicios guiados', icono: 'ejercicios', alPulsar: () => this.abrirPanel('ejercicios') }),
+      this.crearBoton({ nombre: 'Hojas de práctica: diseñar, resolver y entregar', icono: 'hojas', alPulsar: () => this.abrirPanel('hojas') }),
       this.crearBoton({ nombre: 'Ayuda', tecla: '?', icono: 'ayuda', alPulsar: () => this.abrirPanel('ayuda') }),
       this.crearBoton({ nombre: 'Dibujo: nuevo, guardar, abrir, exportar', icono: 'guardar', alPulsar: () => this.abrirPanel('archivo') }),
       this.crearBoton({ nombre: 'Configuración', icono: 'engranaje', alPulsar: () => this.abrirPanel('config') }),
@@ -4842,6 +4939,7 @@ const UI = {
     document.getElementById('velo').classList.add('visible');
     p.querySelector('.cerrar-panel').focus();
     if (id === 'ejercicios') Catalogo.cargar();
+    if (id === 'hojas') Hojas.pintarPanel();
   },
   cerrarPanel() {
     this.panelAbierto = false;
@@ -4859,6 +4957,7 @@ const UI = {
     Archivo.construir();
     Ayuda.construir();
     Catalogo.construir();
+    Hojas.construir();
     this.construirOpcionesGoma();
     this.construirOpcionesLapiz();
     Nombrar.construir();
@@ -5416,6 +5515,7 @@ const Archivo = {
     const vacia = Escena.estaVacia();
     if (!vacia) Historial.registrar();
     Escena.vaciar();
+    if (Hojas.modo === 'resolver') Hojas.cargarReferencias(Hojas.def.referencias, true);   // lo dado por la hoja se queda
     Instrumentos.reiniciar();
     Cartela.ponerFecha(Cartela.hoy());
     Config.set('colorLapiz', Paleta.lista()[0].id);
@@ -5544,6 +5644,7 @@ const Ayuda = {
       b('compas', 'Compás', 'Lleva la punta seca a un punto. Arrastra la mina para abrirlo: se pega a los puntos y a las marcas de la regla. Para radios muy pequeños (menos de 12 mm), las partes negras de las patas giran hacia dentro en su tornillo, hasta 5 mm. Para afinar la abertura, gira la rueda del tornillo de ajuste: arrástrala hacia la cabeza para abrir y hacia las puntas para cerrar, o usa encima la rueda del ratón. Gira el asa de arriba para trazar: el compás se pone de pie mientras gira y, al soltarlo, se tumba con la mina levantada. El botón rojo junto al asa apoya o levanta la mina: levantada, el compás gira sin pintar, así puedes llevar la mina hasta donde quieras empezar y apoyarla allí. Puedes cambiarlo a mitad del giro (con otro dedo, con la tecla L o manteniendo Alt). En Configuración › Instrumentos puedes verlo en 3D.'),
       b('transportador', 'Transportador', 'Pon el centro en el vértice del ángulo, gíralo hasta que la base pase por la recta y toca el borde con el portaminas para marcar los grados.'),
       b('deshacer', 'Deshacer', 'Deshace puntos, líneas y también los movimientos de los instrumentos.'),
+      b('hojas', 'Hojas de práctica', 'Desde su botón se diseñan, se resuelven y se entregan. <b>Diseñar:</b> la barra de arriba añade rectángulos, líneas, textos y casillas de datos (nombre, curso, clase, colegio, fecha, calificación, logotipo…), y elige el tamaño y la orientación de la hoja; con «Seleccionar» se mueven, se cambian de tamaño por sus asas y se borran (o con la tecla Supr). Lo que dibujes con el portaminas y los instrumentos queda como referencia para el alumno. «Guardar» crea el archivo de la hoja y «Probar» la resuelve como un alumno. <b>Resolver:</b> abre el archivo, toca las casillas para escribir tus datos y dibuja con los instrumentos; las referencias no se pueden borrar. <b>Entregar</b> crea un PDF de la hoja y abre el menú de compartir del dispositivo (si no puede, lo descarga).'),
       b('guardar', 'Tu dibujo', 'Se guarda solo en este navegador. Desde el botón del disquete puedes empezar una hoja nueva (se guardan los instrumentos, que vuelven a su sitio ordenado, y el portaminas vuelve al primer color y grosor), guardarlo en un archivo, abrirlo o exportarlo como imagen.'),
       `<div class="solo-raton"><h3>Teclas</h3><table class="atajos">
         <tr><td><kbd>P</kbd> Portaminas</td><td><kbd>M</kbd> Mover la hoja</td></tr>
@@ -5604,6 +5705,7 @@ const Ejercicio = {
   iniciar(def) {
     try { this.validar(def); } catch (e) { UI.aviso('El ejercicio no es válido: ' + e.message); return false; }
     if (this.def) this.salir(false);
+    if (Hojas.modo) Hojas.terminar(false);
     UI.cerrarPanel();
     Acciones.cancelarActual();
     Historial.registrar();                         // se puede volver al dibujo anterior con deshacer
@@ -6417,6 +6519,988 @@ const Catalogo = {
 };
 
 /* Aplica un cambio de configuración al resto de la aplicación */
+/* =====================================================================
+   Hojas de práctica: el profesor las diseña (rectángulos, líneas, textos, casillas de datos y
+   referencias dibujadas con los instrumentos) y el alumno las resuelve y las entrega en PDF
+   (formato de archivo descrito en hojas/LEEME.md)
+   ===================================================================== */
+const Hojas = {
+  modo: null,             // null | 'diseno' | 'resolver'
+  diseno: null,           // hoja que se está diseñando: { titulo, elementos, referencias, papel }
+  def: null,              // hoja que se está resolviendo (con el mismo formato que el archivo)
+  probando: false,        // se resuelve desde el diseño, para probarla
+  valores: {},            // datos que escribe el alumno
+  configPrevia: null,     // papel que había antes de entrar
+  sel: null,              // id del elemento elegido al diseñar
+  sub: 'sel',             // herramienta de diseño: sel | rect | linea | texto | dato
+  campoNuevo: 'alumno',   // casilla que se coloca con la herramienta «Dato»
+  minimizado: false,
+  clave: 'dibutec.hojas',
+  CLAVES_PAPEL: ['papel', 'cuadro', 'triangulo', 'colorLineas', 'colorPapel', 'hoja', 'margen', 'imanCuadricula'],
+  TINTA: '#1f2433',
+  TIPOS: ['rect', 'linea', 'texto', 'dato'],
+  CAMPOS: {
+    alumno:  { nombre: 'Nombre y apellidos', cartela: 'alumno', ancho: 100 },
+    nivel:   { nombre: 'Curso', cartela: 'nivel', ancho: 40 },
+    clase:   { nombre: 'Clase', cartela: 'clase', ancho: 25 },
+    colegio: { nombre: 'Colegio', cartela: 'colegio', ancho: 80 },
+    fecha:   { nombre: 'Fecha', fecha: true, ancho: 35 },
+    numero:  { nombre: 'N.º', ancho: 20 },
+    nota:    { nombre: 'Calificación', profesor: true, ancho: 35 },
+    logo:    { nombre: 'Logotipo', logo: true, ancho: 22, alto: 22 },
+    libre:   { nombre: 'Otro dato', ancho: 50 },
+  },
+  GROSORES: [0.25, 0.35, 0.5, 0.7, 1],
+  TAMANOS: [[3, 'Pequeño'], [4, 'Normal'], [5.5, 'Grande'], [8, 'Título']],
+  HOJAS: [['A4-v', 'A4 vertical'], ['A4-h', 'A4 horizontal'], ['A3-v', 'A3 vertical'], ['A3-h', 'A3 horizontal']],
+
+  activo() { return !!this.modo; },
+  elementos() { return this.modo === 'diseno' ? this.diseno.elementos : this.modo === 'resolver' ? this.def.elementos : []; },
+  elegido() { return this.modo === 'diseno' && this.sel != null ? this.diseno.elementos.find(e => e.id === this.sel) || null : null; },
+
+  // ---------- Validación de lo que viene de fuera ----------
+  limpiarElementos(lista) {
+    const fin = Number.isFinite, num = (v, d, a, b) => (fin(v) ? Geom.clamp(v, a, b) : d);
+    const txt = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+    const out = [];
+    let id = 1;
+    for (const e of Array.isArray(lista) ? lista : []) {
+      if (!e || !this.TIPOS.includes(e.tipo)) continue;
+      const o = { id: id++, tipo: e.tipo };
+      if (e.tipo === 'linea') {
+        if (![e.x1, e.y1, e.x2, e.y2].every(fin)) continue;
+        Object.assign(o, { x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 });
+      } else {
+        if (![e.x, e.y].every(fin)) continue;
+        Object.assign(o, { x: e.x, y: e.y, w: num(e.w, 40, 2, 1000), h: num(e.h, 10, 2, 1000) });
+      }
+      if (e.tipo === 'rect' || e.tipo === 'linea') {
+        o.g = this.GROSORES.includes(e.g) ? e.g : 0.5;
+        if (e.discontinua) o.discontinua = true;
+        if (e.tipo === 'rect' && e.relleno) o.relleno = true;
+      }
+      if (e.tipo === 'texto') {
+        o.texto = txt(e.texto, 2000);
+        o.tam = this.TAMANOS.some(t => t[0] === e.tam) ? e.tam : 4;
+        if (e.negrita) o.negrita = true;
+        o.alinear = ['izquierda', 'centro', 'derecha'].includes(e.alinear) ? e.alinear : 'izquierda';
+      }
+      if (e.tipo === 'dato') {
+        o.campo = this.CAMPOS[e.campo] ? e.campo : 'libre';
+        o.etiqueta = txt(e.etiqueta, 40);
+        o.borde = e.borde !== false;
+      }
+      out.push(o);
+    }
+    return out;
+  },
+  validar(d) {
+    const err = m => { throw new Error(m); };
+    if (!d || typeof d !== 'object' || d.formato !== 'dibutec-hoja') err('no es una hoja de práctica de DibuTec');
+    if (typeof d.titulo !== 'string') err('falta el título');
+    if (!Array.isArray(d.elementos)) err('no tiene elementos');
+    return {
+      formato: 'dibutec-hoja', version: 1,
+      titulo: d.titulo.trim().slice(0, 120) || 'Hoja de práctica',
+      papel: this.limpiarPapel(d.papel, d.hoja),
+      elementos: this.limpiarElementos(d.elementos),
+      referencias: this.limpiarReferencias(d.referencias),
+    };
+  },
+  limpiarPapel(p, hoja) {
+    const out = {};
+    p = p && typeof p === 'object' ? p : {};
+    for (const k of this.CLAVES_PAPEL) if (k in p && Config.valido(k, p[k]) !== undefined) out[k] = Config.valido(k, p[k]);
+    if (!out.hoja && Config.valido('hoja', hoja) !== undefined) out.hoja = hoja;
+    return out;
+  },
+  limpiarReferencias(r) {
+    const d = Escena.limpiar(r && typeof r === 'object' ? r : {});
+    const sin = o => { const c = Object.assign({}, o); delete c.dado; return c; };
+    return { puntos: d.puntos.map(sin), rectas: d.rectas.map(sin), arcos: d.arcos.map(sin) };
+  },
+
+  // ---------- Papel ----------
+  aplicarPapel(papel) {
+    if (!this.configPrevia) {
+      this.configPrevia = {};
+      for (const k of this.CLAVES_PAPEL) this.configPrevia[k] = Config.get(k);
+    }
+    for (const k of this.CLAVES_PAPEL) if (papel && k in papel) Config.set(k, papel[k]);
+  },
+  restaurarPapel() {
+    if (this.configPrevia) for (const k in this.configPrevia) Config.set(k, this.configPrevia[k]);
+    this.configPrevia = null;
+  },
+  papelActual() { const p = {}; for (const k of this.CLAVES_PAPEL) p[k] = Config.get(k); return p; },
+
+  // Pone en la hoja las referencias (dadas: no se pueden borrar al resolver)
+  cargarReferencias(r, dadas) {
+    const d = Escena.limpiar(JSON.parse(JSON.stringify(r || {})));
+    for (const o of [...d.puntos, ...d.rectas, ...d.arcos]) o.dado = !!dadas;
+    Escena.puntos = d.puntos; Escena.rectas = d.rectas; Escena.arcos = d.arcos; Escena.sigId = d.sigId;
+    Render.pedir('dibujo', 'instrumentos');
+  },
+  referenciasActuales() {
+    const sin = o => { const c = Object.assign({}, o); delete c.dado; return c; };
+    return { puntos: Escena.puntos.map(sin), rectas: Escena.rectas.map(sin), arcos: Escena.arcos.map(sin) };
+  },
+
+  // ---------- Diseñar ----------
+  // Plantilla para empezar: marco, título, enunciado y casillas de datos abajo (todo se puede cambiar o borrar)
+  plantilla() {
+    const W = 210, H = 297, m = 10;
+    return this.limpiarElementos([
+      { tipo: 'rect', x: m, y: m, w: W - 2 * m, h: H - 2 * m, g: 0.7 },
+      { tipo: 'texto', x: m + 5, y: m + 5, w: W - 2 * m - 10, h: 12, texto: 'Título de la lámina', tam: 8, negrita: true, alinear: 'centro' },
+      { tipo: 'texto', x: m + 5, y: m + 20, w: W - 2 * m - 10, h: 14, texto: 'Escribe aquí el enunciado: lo que tiene que dibujar el alumno.', tam: 4 },
+      { tipo: 'linea', x1: m, y1: H - m - 24, x2: W - m, y2: H - m - 24, g: 0.5 },
+      { tipo: 'dato', campo: 'alumno', x: m + 2, y: H - m - 22, w: 120, h: 10 },
+      { tipo: 'dato', campo: 'fecha', x: m + 124, y: H - m - 22, w: 64, h: 10 },
+      { tipo: 'dato', campo: 'nivel', x: m + 2, y: H - m - 11, w: 60, h: 10 },
+      { tipo: 'dato', campo: 'clase', x: m + 64, y: H - m - 11, w: 58, h: 10 },
+      { tipo: 'dato', campo: 'nota', x: m + 124, y: H - m - 11, w: 64, h: 10 },
+    ]);
+  },
+  nuevoDiseno() {
+    if (this.diseno && (this.diseno.elementos.length || this.hayReferencias(this.diseno.referencias)) &&
+        !confirm(`¿Empezar una hoja nueva? Si no has guardado «${this.diseno.titulo}» en un archivo, se perderá.`)) return;
+    this.diseno = { titulo: 'Hoja de práctica', elementos: this.plantilla(), referencias: { puntos: [], rectas: [], arcos: [] },
+      papel: { papel: 'blanco', hoja: 'A4-v', margen: false } };
+    this.entrarDiseno();
+  },
+  hayReferencias(r) { return !!r && ['puntos', 'rectas', 'arcos'].some(k => (r[k] || []).length); },
+  entrarDiseno() {
+    if (!this.diseno) return;
+    if (Ejercicio.def) Ejercicio.salir(false);
+    if (this.modo === 'resolver') this.cerrar();
+    UI.cerrarPanel();
+    Acciones.cancelarActual();
+    Historial.registrar();
+    this.aplicarPapel(this.diseno.papel);
+    this.modo = 'diseno';
+    this.probando = false;
+    this.sel = null;
+    this.cargarReferencias(this.diseno.referencias, false);
+    this.construirBarra();
+    this.pintarTarjeta();
+    this.elegirSub('sel');
+    this.guardar();
+    Vista.ajustar();
+    Render.pedir('papel', 'dibujo', 'instrumentos');
+    UI.mensaje(`Diseñando «${this.diseno.titulo}». Añade elementos con la barra de arriba; lo que dibujes con los instrumentos queda como referencia.`);
+  },
+  // Sale del modo (diseño o resolución). Lo dibujado se queda en la hoja
+  terminar(aviso = true) {
+    if (!this.modo) return;
+    const era = this.modo;
+    this.cerrar();
+    if (aviso) UI.mensaje(era === 'diseno' ? 'Has salido del diseño. Puedes seguir diseñando desde «Hojas de práctica».' : 'Has salido de la hoja de práctica. Lo dibujado se queda en la hoja.');
+  },
+  cerrar() {
+    if (this.modo === 'diseno') { this.diseno.referencias = this.referenciasActuales(); this.diseno.papel = this.papelActual(); }
+    Acciones.cancelarActual();
+    this.modo = null;
+    this.sel = null;
+    this.probando = false;
+    this.restaurarPapel();
+    if (App.herramienta === 'hoja') App.seleccionar('lapiz');
+    this.guardar();
+    this.construirBarra();
+    this.pintarTarjeta();
+    Vista.ajustar();
+    Render.pedir('papel', 'dibujo', 'instrumentos');
+  },
+  construirDef() {
+    const d = this.diseno;
+    const refs = this.modo === 'diseno' ? this.referenciasActuales() : d.referencias;
+    const papel = this.modo === 'diseno' ? this.papelActual() : d.papel;
+    return { formato: 'dibutec-hoja', version: 1, titulo: d.titulo, hoja: papel.hoja, papel,
+      elementos: d.elementos.map(e => { const c = Object.assign({}, e); delete c.id; return c; }), referencias: refs };
+  },
+  guardarArchivo() {
+    const def = this.construirDef();
+    Archivo.descargar(new Blob([JSON.stringify(def, null, 1)], { type: 'application/json' }), `hoja-${this.slug(def.titulo)}.json`);
+    UI.aviso('Hoja de práctica guardada en un archivo. Pásaselo a tus alumnos para que la resuelvan.');
+  },
+  probar() {
+    const def = this.validar(this.construirDef());
+    this.diseno.referencias = def.referencias;
+    this.diseno.papel = def.papel;
+    this.empezarResolver(def, true);
+  },
+  slug(t) {
+    return String(t || 'hoja').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'hoja';
+  },
+
+  // ---------- Resolver ----------
+  empezarResolver(def, probando = false) {
+    try { def = this.validar(def); } catch (e) { UI.aviso('Esa hoja de práctica no es válida: ' + e.message); return false; }
+    if (Ejercicio.def) Ejercicio.salir(false);
+    if (this.modo) this.cerrar();
+    UI.cerrarPanel();
+    Acciones.cancelarActual();
+    Historial.registrar();
+    this.aplicarPapel(def.papel);
+    Object.assign(this, { modo: 'resolver', def, probando, sel: null, minimizado: false });
+    this.valores = { fecha: Cartela.hoy() };
+    this.cargarReferencias(def.referencias, true);
+    Instrumentos.reiniciar();
+    this.construirBarra();
+    this.pintarTarjeta();
+    App.seleccionar('lapiz');
+    this.guardar();
+    Vista.ajustar();
+    Render.pedir('papel', 'dibujo', 'instrumentos');
+    UI.mensaje(`Hoja de práctica «${def.titulo}». Toca las casillas de tus datos para rellenarlas y, al terminar, pulsa «Entregar».`);
+    return true;
+  },
+  // Lo que se ve en una casilla de datos
+  valor(el) {
+    if (this.modo !== 'resolver') return '';
+    const c = this.CAMPOS[el.campo];
+    if (el.campo === 'libre') return this.valores['e' + el.id] || '';
+    if (c.fecha) { const f = this.valores.fecha; return Cartela.fechaValida(f) ? f.split('-').reverse().join('/') : ''; }
+    if (c.cartela) return el.campo in this.valores ? this.valores[el.campo] : (Cartela.datos[c.cartela] || '').trim();
+    return this.valores[el.campo] || '';
+  },
+  etiqueta(el) { return (el.etiqueta || '').trim() || this.CAMPOS[el.campo].nombre; },
+  // Casilla que el alumno puede rellenar en (x, y)
+  campoEn(x, y) {
+    if (this.modo !== 'resolver') return null;
+    for (const el of this.def.elementos) {
+      if (el.tipo !== 'dato') continue;
+      const c = this.CAMPOS[el.campo];
+      if (c.profesor || c.logo) continue;
+      if (x >= el.x && x <= el.x + el.w && y >= el.y && y <= el.y + el.h) return el;
+    }
+    return null;
+  },
+  editarCampo(el) {
+    const c = this.CAMPOS[el.campo], caja = { x0: el.x, y0: el.y, x1: el.x + el.w, y1: el.y + el.h };
+    if (c.fecha) {
+      Cartela.elegirFecha({ caja, fecha: this.valores.fecha, titulo: this.etiqueta(el), alElegir: f => {
+        this.valores.fecha = f; this.guardar(); Render.pedir('papel');
+        UI.mensaje(`${this.etiqueta(el)}: ${f.split('-').reverse().join('/')}.`);
+      } });
+      return;
+    }
+    this.pedirTexto({ titulo: this.etiqueta(el), valor: this.valor(el), max: 80, caja, alAceptar: v => {
+      v = v.trim();
+      if (el.campo === 'libre') this.valores['e' + el.id] = v;
+      else this.valores[el.campo] = v;
+      // Nombre, curso, clase y colegio se recuerdan para la cartela y las próximas hojas
+      if (c.cartela) { Cartela.datos[c.cartela] = v; Cartela.guardar(); }
+      this.guardar();
+      Render.pedir('papel');
+    } });
+  },
+
+  // ---------- Entregar: PDF de la hoja y compartir ----------
+  entregar() {
+    if (this.modo !== 'resolver') return;
+    const nombre = this.def.elementos.find(e => e.tipo === 'dato' && e.campo === 'alumno');
+    if (nombre && !this.valor(nombre).trim()) {
+      UI.aviso('Escribe tu nombre en la hoja antes de entregarla.');
+      this.editarCampo(nombre);
+      return;
+    }
+    let pdf;
+    try { pdf = this.crearPDF(); } catch (e) { UI.aviso('No se ha podido crear el PDF.'); return; }
+    const alumno = nombre ? this.valor(nombre) : Cartela.datos.alumno;
+    const archivo = `${this.slug(this.def.titulo)}${alumno ? '-' + this.slug(alumno) : ''}.pdf`;
+    this.compartir(pdf, archivo, this.def.titulo);
+  },
+  // Imagen de la hoja entera (unos 250 ppp): papel, lámina, datos y dibujo, sin instrumentos
+  imagenHoja(k = 10) {
+    const W = Math.round(Hoja.ancho * k), H = Math.round(Hoja.alto * k);
+    const lienzo = document.createElement('canvas');
+    lienzo.width = W; lienzo.height = H;
+    const ctx = lienzo.getContext('2d');
+    const vista = { escala: Vista.escala, ox: Vista.ox, oy: Vista.oy };
+    Vista.escala = k; Vista.ox = 0; Vista.oy = 0;
+    try {
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.fillStyle = Paleta.papel[Config.get('colorPapel')] || '#fff';
+      ctx.fillRect(0, 0, Hoja.ancho, Hoja.alto);
+      Papel.dibujar(ctx, { x0: 0, y0: 0, x1: Hoja.ancho, y1: Hoja.alto });
+      Render.margen(ctx);
+      this.dibujar(ctx);
+      Render.pintarEscena(ctx);
+    } finally { Object.assign(Vista, vista); }
+    return lienzo;
+  },
+  // PDF de una página del tamaño de la hoja con la imagen en JPEG (sin bibliotecas)
+  crearPDF() {
+    const lienzo = this.imagenHoja();
+    const b64 = lienzo.toDataURL('image/jpeg', 0.9).split(',')[1], bin = atob(b64);
+    const jpg = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+    const pt = mm => (mm * 72 / 25.4).toFixed(2), W = pt(Hoja.ancho), H = pt(Hoja.alto);
+    const hex = s => { let h = 'FEFF'; for (const ch of s) { const c = ch.codePointAt(0); if (c > 0xffff) continue; h += c.toString(16).padStart(4, '0').toUpperCase(); } return `<${h}>`; };
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    const fecha = `D:${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+    const contenido = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    const enc = new TextEncoder(), partes = [], offs = [];
+    let largo = 0;
+    const poner = x => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); largo += b.length; };
+    const obj = (n, cuerpo) => { offs[n] = largo; poner(`${n} 0 obj\n`); for (const c of [].concat(cuerpo)) poner(c); poner('\nendobj\n'); };
+    poner('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+    obj(4, [`<< /Length ${contenido.length} >>\nstream\n`, contenido, '\nendstream']);
+    obj(5, [`<< /Type /XObject /Subtype /Image /Width ${lienzo.width} /Height ${lienzo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream']);
+    obj(6, `<< /Title ${hex(this.def ? this.def.titulo : 'DibuTec')} /Producer (DibuTec) /CreationDate (${fecha}) >>`);
+    const xref = largo;
+    let tabla = 'xref\n0 7\n0000000000 65535 f \n';
+    for (let n = 1; n <= 6; n++) tabla += `${String(offs[n]).padStart(10, '0')} 00000 n \n`;
+    poner(tabla + `trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return new Blob(partes, { type: 'application/pdf' });
+  },
+  // Con las aplicaciones del dispositivo (menú de compartir); si no se puede, se descarga
+  compartir(blob, nombre, titulo) {
+    let archivo = null;
+    try { archivo = new File([blob], nombre, { type: 'application/pdf' }); } catch (_) { archivo = null; }
+    const descargar = msg => { Archivo.descargar(blob, nombre); UI.aviso(msg); };
+    if (archivo && navigator.canShare && navigator.share) {
+      let puede = false;
+      try { puede = navigator.canShare({ files: [archivo] }); } catch (_) { puede = false; }
+      if (puede) {
+        navigator.share({ files: [archivo], title: titulo }).then(
+          () => { UI.aviso('Hoja entregada.'); UI.mensaje(`Has entregado «${titulo}» (${nombre}).`); },
+          e => { if (e && e.name === 'AbortError') UI.mensaje('No se ha entregado: has cerrado el menú de compartir.'); else descargar('No se ha podido compartir: se ha descargado el PDF.'); });
+        return;
+      }
+    }
+    descargar('PDF descargado. Este navegador no deja compartirlo directamente: envíalo desde la carpeta de descargas.');
+  },
+
+  // ---------- Guardar el estado en el navegador ----------
+  guardar() {
+    clearTimeout(this._temp);
+    try {
+      if (this.modo === 'diseno') { this.diseno.referencias = this.referenciasActuales(); this.diseno.papel = this.papelActual(); }
+      localStorage.setItem(this.clave, JSON.stringify({ modo: this.modo, diseno: this.diseno, def: this.def, valores: this.valores,
+        probando: this.probando, configPrevia: this.configPrevia }));
+    } catch (_) { /* sin almacenamiento */ }
+  },
+  programarGuardado() {
+    if (this.modo !== 'diseno') return;
+    clearTimeout(this._temp);
+    this._temp = setTimeout(() => this.guardar(), 500);
+  },
+  recuperar() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(this.clave)); } catch (_) { d = null; }
+    if (!d || typeof d !== 'object') return;
+    if (d.diseno && typeof d.diseno === 'object') {
+      try {
+        const v = this.validar(Object.assign({ formato: 'dibutec-hoja' }, d.diseno));
+        this.diseno = { titulo: v.titulo, elementos: v.elementos, referencias: v.referencias, papel: v.papel };
+      } catch (_) { this.diseno = null; }
+    }
+    let def = null;
+    if (d.def) { try { def = this.validar(d.def); } catch (_) { def = null; } }
+    this.configPrevia = d.configPrevia && typeof d.configPrevia === 'object' ? d.configPrevia : null;
+    if (d.modo === 'diseno' && this.diseno) this.modo = 'diseno';
+    else if (d.modo === 'resolver' && def) {
+      Object.assign(this, { modo: 'resolver', def, probando: !!d.probando && !!this.diseno,
+        valores: d.valores && typeof d.valores === 'object' ? d.valores : { fecha: Cartela.hoy() } });
+    } else this.configPrevia = null;
+    this.construirBarra();
+    this.pintarTarjeta();
+    if (this.modo === 'diseno') this.elegirSub('sel');
+    Vista.ajustar();
+    Render.pedir('papel', 'dibujo', 'instrumentos');
+  },
+
+  // ---------- Dibujo de la lámina (en mm) ----------
+  dibujar(ctx) {
+    if (!this.modo) return;
+    const fuente = fuenteDoc(), tinta = this.TINTA, suave = '#6a6f80', diseno = this.modo === 'diseno';
+    ctx.save();
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
+    for (const el of this.elementos()) {
+      ctx.setLineDash([]);
+      if (el.tipo === 'rect' || el.tipo === 'linea') {
+        ctx.strokeStyle = tinta;
+        ctx.lineWidth = el.g;
+        if (el.discontinua) ctx.setLineDash([3 * Math.max(1, el.g * 2), 1.6 * Math.max(1, el.g * 2)]);
+        if (el.tipo === 'rect') {
+          if (el.relleno) { ctx.fillStyle = 'rgba(31, 36, 51, .08)'; ctx.fillRect(el.x, el.y, el.w, el.h); }
+          ctx.strokeRect(el.x, el.y, el.w, el.h);
+        } else {
+          ctx.beginPath(); ctx.moveTo(el.x1, el.y1); ctx.lineTo(el.x2, el.y2); ctx.stroke();
+        }
+      } else if (el.tipo === 'texto') {
+        const t = el.texto || (diseno ? 'Texto' : '');
+        ctx.font = `${el.negrita ? 700 : 400} ${el.tam}px ${fuente}`;
+        ctx.fillStyle = el.texto ? tinta : '#b9bccb';
+        ctx.textBaseline = 'top';
+        ctx.textAlign = el.alinear === 'centro' ? 'center' : el.alinear === 'derecha' ? 'right' : 'left';
+        const x = el.alinear === 'centro' ? el.x + el.w / 2 : el.alinear === 'derecha' ? el.x + el.w : el.x;
+        this.lineas(ctx, t, el.w).forEach((l, i) => ctx.fillText(l, x, el.y + i * el.tam * 1.3));
+      } else if (el.tipo === 'dato') {
+        this.dibujarDato(ctx, el, fuente, tinta, suave, diseno);
+      }
+    }
+    ctx.restore();
+  },
+  dibujarDato(ctx, el, fuente, tinta, suave, diseno) {
+    const c = this.CAMPOS[el.campo];
+    if (el.borde) { ctx.strokeStyle = tinta; ctx.lineWidth = 0.35; ctx.strokeRect(el.x, el.y, el.w, el.h); }
+    if (c.logo) {
+      const im = Cartela.img;
+      if (im) {
+        const pad = 1, s = Math.min((el.w - 2 * pad) / im.width, (el.h - 2 * pad) / im.height);
+        ctx.drawImage(im, el.x + (el.w - im.width * s) / 2, el.y + (el.h - im.height * s) / 2, im.width * s, im.height * s);
+      } else if (diseno) {
+        ctx.fillStyle = '#b9bccb'; ctx.font = `500 3px ${fuente}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Logotipo', el.x + el.w / 2, el.y + el.h / 2);
+      }
+      return;
+    }
+    const escribir = (t, y, tam, peso, color, base) => {
+      if (!t) return;
+      const ancho = el.w - 3;
+      ctx.font = `${peso} ${tam}px ${fuente}`;
+      const m = ctx.measureText(t).width;
+      if (m > ancho) ctx.font = `${peso} ${tam * ancho / m}px ${fuente}`;
+      ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = base;
+      ctx.fillText(t, el.x + 1.5, y);
+    };
+    const tl = Math.min(2.4, el.h * 0.3), tv = Math.min(4.2, el.h * 0.5);
+    escribir(this.etiqueta(el), el.y + 0.8, tl, 500, suave, 'top');
+    const v = this.valor(el);
+    if (v) escribir(v, el.y + el.h - 1.2, tv, 600, tinta, 'alphabetic');
+    else if (diseno) escribir(c.profesor ? '(la rellena el profesor)' : '(la rellena el alumno)', el.y + el.h - 1.2, tv * 0.75, 400, '#b9bccb', 'alphabetic');
+  },
+  // Texto partido en líneas que caben en el ancho w (respeta los saltos de línea)
+  lineas(ctx, texto, w) {
+    const out = [];
+    for (const parrafo of String(texto).split('\n')) {
+      let linea = '';
+      for (const p of parrafo.split(/(\s+)/)) {
+        const prueba = linea + p;
+        if (linea.trim() && ctx.measureText(prueba).width > w) { out.push(linea.trimEnd()); linea = p.trimStart(); }
+        else linea = prueba;
+      }
+      out.push(linea);
+    }
+    return out;
+  },
+
+  // ---------- Geometría de los elementos ----------
+  caja(el) {
+    if (el.tipo === 'linea') return { x0: Math.min(el.x1, el.x2), y0: Math.min(el.y1, el.y2), x1: Math.max(el.x1, el.x2), y1: Math.max(el.y1, el.y2) };
+    return { x0: el.x, y0: el.y, x1: el.x + el.w, y1: el.y + el.h };
+  },
+  asas(el) {
+    if (el.tipo === 'linea') return [{ k: 'p1', x: el.x1, y: el.y1 }, { k: 'p2', x: el.x2, y: el.y2 }];
+    const { x0, y0, x1, y1 } = this.caja(el), xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+    return [{ k: 'nw', x: x0, y: y0 }, { k: 'n', x: xm, y: y0 }, { k: 'ne', x: x1, y: y0 }, { k: 'e', x: x1, y: ym },
+      { k: 'se', x: x1, y: y1 }, { k: 's', x: xm, y: y1 }, { k: 'sw', x: x0, y: y1 }, { k: 'w', x: x0, y: ym }];
+  },
+  tocarElemento(x, y, tol) {
+    const lista = this.diseno.elementos;
+    for (let i = lista.length - 1; i >= 0; i--) {
+      const el = lista[i];
+      if (el.tipo === 'linea') { if (Geom.distSegmento(x, y, el.x1, el.y1, el.x2, el.y2) <= tol) return el; continue; }
+      const c = this.caja(el), dentro = x >= c.x0 - tol && x <= c.x1 + tol && y >= c.y0 - tol && y <= c.y1 + tol;
+      if (!dentro) continue;
+      // Un rectángulo sin relleno solo se coge por el borde (para poder coger lo que tiene dentro)
+      if (el.tipo === 'rect' && !el.relleno) {
+        const enBorde = Math.min(Math.abs(x - c.x0), Math.abs(x - c.x1), Math.abs(y - c.y0), Math.abs(y - c.y1)) <= tol;
+        if (!enBorde) continue;
+      }
+      return el;
+    }
+    return null;
+  },
+  tocarAsa(x, y, tol) {
+    const el = this.elegido();
+    if (!el) return null;
+    const a = this.asas(el).find(h => Geom.dist(x, y, h.x, h.y) <= tol);
+    return a ? { el, k: a.k } : null;
+  },
+  redondear(v) { return Math.round(v * 2) / 2; },     // de medio en medio milímetro
+
+  // ---------- Herramientas de diseño (acción de la herramienta «hoja») ----------
+  elegirSub(sub) {
+    this.sub = sub;
+    if (sub !== 'sel') this.sel = null;
+    if (App.herramienta !== 'hoja') App.seleccionar('hoja');
+    this.marcarSub();
+    this.pintarPropiedades();
+    UI.mensaje({
+      sel: 'Seleccionar: toca un elemento para elegirlo, arrástralo para moverlo y usa sus asas para cambiar su tamaño.',
+      rect: 'Rectángulo: arrastra de una esquina a la contraria.',
+      linea: 'Línea: arrastra de un extremo al otro (se endereza sola cerca de la horizontal y la vertical).',
+      texto: 'Texto: toca donde quieras escribir.',
+      dato: `Casilla de datos: toca donde quieras poner «${this.CAMPOS[this.campoNuevo].nombre}».`,
+    }[sub]);
+    Render.pedir('instrumentos');
+  },
+  tol(info) { return (info.tipo === 'touch' ? 12 : 7) / Vista.escala; },
+  abajo(info) {
+    if (this.modo !== 'diseno') return;
+    const x = info.x, y = info.y;
+    this.op = null;
+    if (this.sub === 'sel') {
+      const asa = this.tocarAsa(x, y, this.tol(info));
+      if (asa) { this.op = { tipo: 'asa', k: asa.k, el: asa.el, orig: Object.assign({}, asa.el), x, y, movido: false }; return; }
+      const el = this.tocarElemento(x, y, this.tol(info));
+      const doble = el && this._ultimo && this._ultimo.id === el.id && performance.now() - this._ultimo.t < 400;
+      this.sel = el ? el.id : null;
+      this.pintarPropiedades();
+      if (el) this.op = { tipo: 'mover', el, orig: Object.assign({}, el), x, y, movido: false, doble };
+      Render.pedir('instrumentos');
+      return;
+    }
+    const px = this.redondear(x), py = this.redondear(y);
+    this.op = { tipo: 'crear', x0: px, y0: py, x1: px, y1: py };
+  },
+  mover(info) {
+    const op = this.op;
+    if (!op) return;
+    if (op.tipo === 'crear') {
+      op.x1 = this.redondear(info.x); op.y1 = this.redondear(info.y);
+      if (this.sub === 'linea') this.enderezar(op, 'x0', 'y0', 'x1', 'y1');
+      Render.pedir('instrumentos');
+      return;
+    }
+    const dx = this.redondear(info.x - op.x), dy = this.redondear(info.y - op.y);
+    if (!op.movido) {
+      if (Math.hypot(info.x - op.x, info.y - op.y) * Vista.escala < 3) return;
+      Historial.registrar();
+      op.movido = true;
+    }
+    const el = op.el, o = op.orig;
+    if (op.tipo === 'mover') {
+      if (el.tipo === 'linea') Object.assign(el, { x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy });
+      else Object.assign(el, { x: o.x + dx, y: o.y + dy });
+    } else if (el.tipo === 'linea') {
+      const [kx, ky, fx, fy] = op.k === 'p1' ? ['x1', 'y1', 'x2', 'y2'] : ['x2', 'y2', 'x1', 'y1'];
+      el[kx] = o[kx] + dx; el[ky] = o[ky] + dy;
+      this.enderezar(el, fx, fy, kx, ky);
+    } else {
+      let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+      if (op.k.includes('w')) x0 = Math.min(x1 - 2, o.x + dx);
+      if (op.k.includes('e')) x1 = Math.max(x0 + 2, o.x + o.w + dx);
+      if (op.k.includes('n')) y0 = Math.min(y1 - 2, o.y + dy);
+      if (op.k.includes('s')) y1 = Math.max(y0 + 2, o.y + o.h + dy);
+      Object.assign(el, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+    }
+    Render.pedir('papel', 'instrumentos');
+  },
+  // Cerca de la horizontal o de la vertical (3°), la línea se endereza
+  enderezar(o, ax, ay, bx, by) {
+    const dx = o[bx] - o[ax], dy = o[by] - o[ay], a = Math.abs(Math.atan2(dy, dx)) * 180 / Math.PI;
+    if (a < 3 || a > 177) o[by] = o[ay];
+    else if (Math.abs(a - 90) < 3) o[bx] = o[ax];
+  },
+  arriba(info) {
+    const op = this.op;
+    this.op = null;
+    if (!op) return;
+    if (op.tipo === 'mover' || op.tipo === 'asa') {
+      if (op.movido) this.cambiado();
+      else if (op.tipo === 'mover') {
+        if (op.doble && op.el.tipo === 'texto') this.editarTexto(op.el);
+        else if (op.doble && op.el.tipo === 'dato') this.editarEtiqueta(op.el);
+        this._ultimo = { id: op.el.id, t: performance.now() };
+      }
+      return;
+    }
+    // Crear un elemento nuevo
+    const sub = this.sub, w = Math.abs(op.x1 - op.x0), h = Math.abs(op.y1 - op.y0), x = Math.min(op.x0, op.x1), y = Math.min(op.y0, op.y1);
+    let el;
+    if (sub === 'rect') el = w < 2 && h < 2 ? { tipo: 'rect', x: op.x0, y: op.y0, w: 60, h: 40, g: 0.5 } : { tipo: 'rect', x, y, w: Math.max(w, 2), h: Math.max(h, 2), g: 0.5 };
+    else if (sub === 'linea') el = w < 2 && h < 2 ? { tipo: 'linea', x1: op.x0, y1: op.y0, x2: op.x0 + 60, y2: op.y0, g: 0.5 } : { tipo: 'linea', x1: op.x0, y1: op.y0, x2: op.x1, y2: op.y1, g: 0.5 };
+    else if (sub === 'texto') el = { tipo: 'texto', x: op.x0, y: op.y0, w: Math.max(30, Math.min(120, Hoja.ancho - op.x0 - 10)), h: 8, texto: '', tam: 4, alinear: 'izquierda' };
+    else if (sub === 'dato') {
+      const c = this.CAMPOS[this.campoNuevo];
+      el = { tipo: 'dato', campo: this.campoNuevo, x: op.x0, y: op.y0, w: c.ancho, h: c.alto || 10, borde: true };
+    }
+    if (!el) return;
+    Historial.registrar();
+    el.id = this.diseno.elementos.reduce((m, e) => Math.max(m, e.id), 0) + 1;
+    this.diseno.elementos.push(el);
+    this.sub = 'sel';
+    this.sel = el.id;
+    this.marcarSub();
+    this.cambiado();
+    Sonido.tocar('punto');
+    if (el.tipo === 'texto') this.editarTexto(el, true);
+  },
+  pasar(info) {
+    if (this.modo !== 'diseno' || this.sub !== 'sel') { Entrada.cursorInstrumento(null); return; }
+    const t = this.tol(info), sobre = this.tocarAsa(info.x, info.y, t) || this.tocarElemento(info.x, info.y, t);
+    Entrada.cursorInstrumento(sobre ? { modo: 'mover' } : null);
+  },
+  salir() { Entrada.cursorInstrumento(null); },
+  cancelar() {
+    if (this.op && this.op.movido && this.op.el) Object.assign(this.op.el, this.op.orig);
+    this.op = null;
+    Render.pedir('papel', 'instrumentos');
+  },
+  // Contornos de las cajas sin borde, el elemento elegido con sus asas y lo que se está creando
+  overlay(ctx) {
+    if (this.modo !== 'diseno') return;
+    const px = 1 / Vista.escala;
+    ctx.save();
+    ctx.lineWidth = px;
+    ctx.setLineDash([4 * px, 3 * px]);
+    ctx.strokeStyle = 'rgba(47, 111, 208, .35)';
+    for (const el of this.diseno.elementos) if (el.tipo === 'texto' || (el.tipo === 'dato' && !el.borde)) ctx.strokeRect(el.x, el.y, el.w, el.h);
+    ctx.setLineDash([]);
+    const el = this.elegido();
+    if (el) {
+      ctx.strokeStyle = '#2f6fd0';
+      ctx.lineWidth = 1.5 * px;
+      if (el.tipo === 'linea') { ctx.beginPath(); ctx.moveTo(el.x1, el.y1); ctx.lineTo(el.x2, el.y2); ctx.stroke(); }
+      else ctx.strokeRect(el.x, el.y, el.w, el.h);
+      const r = 4.5 * px;
+      for (const a of this.asas(el)) {
+        ctx.beginPath(); ctx.rect(a.x - r, a.y - r, 2 * r, 2 * r);
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+      }
+    }
+    const op = this.op;
+    if (op && op.tipo === 'crear' && (this.sub === 'rect' || this.sub === 'linea')) {
+      ctx.strokeStyle = '#2f6fd0';
+      ctx.lineWidth = 1.5 * px;
+      ctx.setLineDash([5 * px, 3 * px]);
+      ctx.beginPath();
+      if (this.sub === 'rect') ctx.rect(Math.min(op.x0, op.x1), Math.min(op.y0, op.y1), Math.abs(op.x1 - op.x0), Math.abs(op.y1 - op.y0));
+      else { ctx.moveTo(op.x0, op.y0); ctx.lineTo(op.x1, op.y1); }
+      ctx.stroke();
+      const largo = this.sub === 'linea' ? `${Math.hypot(op.x1 - op.x0, op.y1 - op.y0).toFixed(1).replace('.', ',')} mm`
+        : `${Math.abs(op.x1 - op.x0).toFixed(1).replace('.', ',')} × ${Math.abs(op.y1 - op.y0).toFixed(1).replace('.', ',')} mm`;
+      UI.mensaje(largo);
+    }
+    ctx.restore();
+  },
+  // Al deshacer o rehacer mientras se diseña
+  restaurarElementos(lista) {
+    this.diseno.elementos = JSON.parse(JSON.stringify(lista));
+    if (!this.elegido()) this.sel = null;
+    this.op = null;
+    this.pintarPropiedades();
+    Render.pedir('papel', 'instrumentos');
+    this.programarGuardado();
+  },
+  cambiado() {
+    Render.pedir('papel', 'instrumentos');
+    this.pintarPropiedades();
+    this.programarGuardado();
+  },
+  // Cambia propiedades del elemento elegido (con deshacer)
+  cambiar(props) {
+    const el = this.elegido();
+    if (!el) return;
+    Historial.registrar();
+    for (const k in props) { if (props[k] === undefined) delete el[k]; else el[k] = props[k]; }
+    this.cambiado();
+  },
+  eliminar() {
+    const el = this.elegido();
+    if (!el) return;
+    Historial.registrar();
+    this.diseno.elementos = this.diseno.elementos.filter(e => e !== el);
+    this.sel = null;
+    this.cambiado();
+    UI.mensaje('Elemento borrado. Si te has equivocado, pulsa deshacer.');
+  },
+  duplicar() {
+    const el = this.elegido();
+    if (!el) return;
+    Historial.registrar();
+    const c = JSON.parse(JSON.stringify(el));
+    c.id = this.diseno.elementos.reduce((m, e) => Math.max(m, e.id), 0) + 1;
+    if (c.tipo === 'linea') { c.y1 += 5; c.y2 += 5; c.x1 += 5; c.x2 += 5; } else { c.x += 5; c.y += 5; }
+    this.diseno.elementos.push(c);
+    this.sel = c.id;
+    this.cambiado();
+  },
+  editarTexto(el, nuevo = false) {
+    this.pedirTexto({ titulo: nuevo ? 'Texto nuevo' : 'Cambiar el texto', valor: el.texto || '', multilinea: true, max: 2000,
+      caja: this.caja(el), alAceptar: v => {
+        if (!v.trim() && nuevo) { this.diseno.elementos = this.diseno.elementos.filter(e => e !== el); this.sel = null; this.cambiado(); return; }
+        if (!nuevo) Historial.registrar();
+        el.texto = v.replace(/\s+$/, '');
+        // La caja crece para que quepa el texto
+        const ctx = Capas.papel.getContext('2d');
+        ctx.font = `${el.negrita ? 700 : 400} ${el.tam}px ${fuenteDoc()}`;
+        el.h = Math.max(el.h, this.redondear(this.lineas(ctx, el.texto, el.w).length * el.tam * 1.3 + 1));
+        this.cambiado();
+      },
+      alCancelar: () => { if (nuevo && !el.texto) { this.diseno.elementos = this.diseno.elementos.filter(e => e !== el); this.sel = null; this.cambiado(); } } });
+  },
+  editarEtiqueta(el) {
+    this.pedirTexto({ titulo: 'Nombre de la casilla', valor: this.etiqueta(el), max: 40, caja: this.caja(el), alAceptar: v => {
+      v = v.trim();
+      this.cambiar({ etiqueta: v && v !== this.CAMPOS[el.campo].nombre ? v : undefined });
+    } });
+  },
+  tecla(e) {
+    if (this.modo !== 'diseno' || App.herramienta !== 'hoja') return false;
+    const el = this.elegido();
+    if (!el) return false;
+    if (e.key === 'Delete' || e.key === 'Backspace') { this.eliminar(); return true; }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (d) {
+      const k = e.shiftKey ? 5 : 0.5;
+      Historial.registrar();
+      if (el.tipo === 'linea') { el.x1 += d[0] * k; el.x2 += d[0] * k; el.y1 += d[1] * k; el.y2 += d[1] * k; }
+      else { el.x += d[0] * k; el.y += d[1] * k; }
+      this.cambiado();
+      return true;
+    }
+    return false;
+  },
+
+  // ---------- Ventana para escribir ----------
+  pedirTexto({ titulo, valor, multilinea, max, caja, alAceptar, alCancelar }) {
+    this.cerrarTexto();
+    const f = this.ventana = document.createElement('form');
+    f.className = 'caja-flotante';
+    f.setAttribute('role', 'dialog');
+    f.innerHTML = `<label></label>${multilinea ? '<textarea rows="4"></textarea>' : '<input type="text" autocomplete="off">'}
+      <div class="cn-fila"><button type="submit" class="te-boton principal">Aceptar</button><button type="button" class="te-boton" data-cancelar>Cancelar</button></div>`;
+    const campo = f.querySelector('input, textarea'), id = 'hoja-texto-' + Date.now();
+    campo.id = id; campo.maxLength = max || 200; campo.value = valor || '';
+    f.querySelector('label').textContent = titulo; f.querySelector('label').htmlFor = id;
+    const cerrar = ok => {
+      this.cerrarTexto();
+      if (ok) alAceptar(campo.value); else if (alCancelar) alCancelar();
+    };
+    f.addEventListener('submit', e => { e.preventDefault(); cerrar(true); });
+    f.querySelector('[data-cancelar]').addEventListener('click', () => cerrar(false));
+    f.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(false); }
+      if (e.key === 'Enter' && multilinea && (e.ctrlKey || e.metaKey)) { e.preventDefault(); cerrar(true); }
+    });
+    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'dblclick'])
+      f.addEventListener(t, e => e.stopPropagation(), { passive: true });
+    Capas.contenedor.appendChild(f);
+    // Debajo de la caja (o encima si no cabe), dentro de la hoja de dibujo
+    const p0 = Vista.aPantalla(caja.x0, caja.y0), p1 = Vista.aPantalla(caja.x1, caja.y1), w = f.offsetWidth, h = f.offsetHeight;
+    let top = p1.y + 10;
+    if (top + h > Capas.h - 8) top = p0.y - h - 10;
+    f.style.left = Geom.clamp((p0.x + p1.x) / 2 - w / 2, 8, Math.max(8, Capas.w - w - 8)) + 'px';
+    f.style.top = Geom.clamp(top, 8, Math.max(8, Capas.h - h - 8)) + 'px';
+    campo.focus();
+    campo.select();
+  },
+  cerrarTexto() { if (this.ventana) { this.ventana.remove(); this.ventana = null; } },
+
+  // ---------- Barra de diseño y tarjeta de resolución ----------
+  construirBarra() {
+    const b = document.getElementById('barra-hoja');
+    b.textContent = '';
+    if (this.modo !== 'diseno') { b.hidden = true; return; }
+    b.hidden = false;
+    b.classList.toggle('minimizado', this.minimizado);
+    const crear = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const cab = crear('div', 'te-cab');
+    const ico = crear('span', 'te-ico'); ico.innerHTML = Iconos.hojas;
+    const titulo = crear('input', 'bh-titulo');
+    titulo.type = 'text'; titulo.maxLength = 120; titulo.value = this.diseno.titulo;
+    titulo.setAttribute('aria-label', 'Título de la hoja de práctica');
+    titulo.addEventListener('input', () => { this.diseno.titulo = titulo.value.trim() || 'Hoja de práctica'; this.programarGuardado(); });
+    titulo.addEventListener('keydown', e => { if (e.key === 'Enter') titulo.blur(); });
+    const boton = (texto, accion, principal, donde = cab) => {
+      const x = crear('button', 'te-boton' + (principal ? ' principal' : ''), texto);
+      x.type = 'button'; x.addEventListener('click', accion); donde.append(x); return x;
+    };
+    cab.append(ico, titulo);
+    boton('Guardar', () => this.guardarArchivo()).title = 'Guardar la hoja en un archivo para pasársela a los alumnos';
+    boton('Probar', () => this.probar(), true).title = 'Resolver la hoja como un alumno';
+    cab.append(
+      UI.crearBoton({ nombre: this.minimizado ? 'Mostrar las herramientas' : 'Ocultar las herramientas', icono: this.minimizado ? 'expandir' : 'contraer',
+        alPulsar: () => { this.minimizado = !this.minimizado; this.construirBarra(); } }),
+      UI.crearBoton({ nombre: 'Salir del diseño', icono: 'cerrar', alPulsar: () => this.terminar() }));
+    b.append(cab);
+    const cuerpo = crear('div', 'te-cuerpo');
+    const fila = crear('div', 'bh-fila');
+    fila.setAttribute('role', 'toolbar');
+    fila.setAttribute('aria-label', 'Elementos de la hoja');
+    for (const [id, icono, nombre] of [['sel', 'seleccionar', 'Seleccionar y mover'], ['rect', 'rectangulo', 'Rectángulo'], ['linea', 'linea', 'Línea'], ['texto', 'texto', 'Texto'], ['dato', 'dato', 'Casilla de datos']]) {
+      const x = UI.crearBoton({ nombre, icono, conmutable: true, alPulsar: () => this.elegirSub(id) });
+      x.dataset.sub = id;
+      fila.append(x);
+    }
+    const campo = crear('select', 'bh-select');
+    campo.setAttribute('aria-label', 'Casilla que se añade');
+    for (const k in this.CAMPOS) { const o = crear('option', null, this.CAMPOS[k].nombre); o.value = k; campo.append(o); }
+    campo.value = this.campoNuevo;
+    campo.addEventListener('change', () => { this.campoNuevo = campo.value; this.elegirSub('dato'); });
+    fila.append(campo, crear('span', 'bh-sep'));
+    const hoja = crear('select', 'bh-select');
+    hoja.setAttribute('aria-label', 'Tamaño y orientación de la hoja');
+    for (const [v, t] of this.HOJAS) { const o = crear('option', null, t); o.value = v; hoja.append(o); }
+    hoja.value = Config.get('hoja');
+    hoja.addEventListener('change', () => { Config.set('hoja', hoja.value); this.programarGuardado(); UI.mensaje(`Hoja: ${hoja.selectedOptions[0].textContent}.`); });
+    this.selectHoja = hoja;
+    fila.append(hoja);
+    cuerpo.append(fila);
+    this.props = crear('div', 'bh-props');
+    cuerpo.append(this.props);
+    cuerpo.append(crear('p', 'bh-nota', 'Las referencias (puntos, rectas, arcos) se dibujan con el portaminas y los instrumentos de la barra de herramientas. El papel se elige en Configuración.'));
+    b.append(cuerpo);
+    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'dblclick'])
+      b.addEventListener(t, e => e.stopPropagation(), { passive: true });
+    this.marcarSub();
+    this.pintarPropiedades();
+  },
+  marcarSub() {
+    document.querySelectorAll('#barra-hoja [data-sub]').forEach(x =>
+      x.setAttribute('aria-pressed', String(App.herramienta === 'hoja' && x.dataset.sub === this.sub)));
+  },
+  // Opciones del elemento elegido
+  pintarPropiedades() {
+    const p = this.props;
+    if (!p || this.modo !== 'diseno') return;
+    p.textContent = '';
+    const el = this.elegido();
+    p.hidden = !el;
+    if (!el) return;
+    const crear = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const select = (nombre, ops, valor, alCambiar) => {
+      const l = crear('label', 'bh-prop'), s = crear('select', 'bh-select');
+      l.append(crear('span', null, nombre), s);
+      for (const [v, t] of ops) { const o = crear('option', null, t); o.value = String(v); s.append(o); }
+      s.value = String(valor);
+      s.addEventListener('change', () => alCambiar(s.value));
+      p.append(l);
+    };
+    const boton = (texto, accion, clase) => { const x = crear('button', 'te-boton' + (clase ? ' ' + clase : ''), texto); x.type = 'button'; x.addEventListener('click', accion); p.append(x); };
+    const mm = v => `${String(v).replace('.', ',')} mm`;
+    if (el.tipo === 'rect' || el.tipo === 'linea') {
+      select('Grosor', this.GROSORES.map(g => [g, mm(g)]), el.g, v => this.cambiar({ g: Number(v) }));
+      select('Trazo', [['no', 'Continuo'], ['si', 'Discontinuo']], el.discontinua ? 'si' : 'no', v => this.cambiar({ discontinua: v === 'si' || undefined }));
+      if (el.tipo === 'rect') select('Fondo', [['no', 'Sin fondo'], ['si', 'Gris']], el.relleno ? 'si' : 'no', v => this.cambiar({ relleno: v === 'si' || undefined }));
+    } else if (el.tipo === 'texto') {
+      boton('Escribir…', () => this.editarTexto(el), 'principal');
+      select('Tamaño', this.TAMANOS, el.tam, v => this.cambiar({ tam: Number(v) }));
+      select('Letra', [['no', 'Normal'], ['si', 'Negrita']], el.negrita ? 'si' : 'no', v => this.cambiar({ negrita: v === 'si' || undefined }));
+      select('Alinear', [['izquierda', 'Izquierda'], ['centro', 'Centro'], ['derecha', 'Derecha']], el.alinear, v => this.cambiar({ alinear: v }));
+    } else if (el.tipo === 'dato') {
+      select('Casilla', Object.keys(this.CAMPOS).map(k => [k, this.CAMPOS[k].nombre]), el.campo, v => this.cambiar({ campo: v }));
+      if (!this.CAMPOS[el.campo].logo) boton('Nombre…', () => this.editarEtiqueta(el));
+      select('Borde', [['si', 'Con borde'], ['no', 'Sin borde']], el.borde ? 'si' : 'no', v => this.cambiar({ borde: v === 'si' }));
+    }
+    boton('Duplicar', () => this.duplicar());
+    boton('Borrar', () => this.eliminar(), 'peligro');
+  },
+  pintarTarjeta() {
+    const t = document.getElementById('tarjeta-hoja');
+    t.textContent = '';
+    if (this.modo !== 'resolver') { t.hidden = true; return; }
+    t.hidden = false;
+    t.classList.toggle('minimizado', this.minimizado);
+    const crear = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const cab = crear('div', 'te-cab');
+    const ico = crear('span', 'te-ico'); ico.innerHTML = Iconos.hojas;
+    cab.append(ico, crear('span', 'te-titulo', this.def.titulo), crear('span', 'te-paso', this.probando ? 'Prueba' : 'Hoja de práctica'));
+    cab.append(
+      UI.crearBoton({ nombre: this.minimizado ? 'Mostrar' : 'Ocultar', icono: this.minimizado ? 'expandir' : 'contraer',
+        alPulsar: () => { this.minimizado = !this.minimizado; this.pintarTarjeta(); } }),
+      UI.crearBoton({ nombre: 'Salir de la hoja de práctica', icono: 'cerrar', alPulsar: () => this.terminar() }));
+    t.append(cab);
+    const cuerpo = crear('div', 'te-cuerpo');
+    const hayDatos = this.def.elementos.some(e => e.tipo === 'dato' && !this.CAMPOS[e.campo].profesor && !this.CAMPOS[e.campo].logo);
+    cuerpo.append(crear('p', 'te-texto', (hayDatos ? 'Toca las casillas de la hoja para escribir tus datos. ' : '') +
+      'Resuelve la hoja con el portaminas y los instrumentos. Al terminar, pulsa «Entregar» para enviarla en PDF.'));
+    t.append(cuerpo);
+    const pie = crear('div', 'te-pie');
+    pie.append(crear('span', 'te-espacio'));
+    const boton = (texto, accion, principal) => { const x = crear('button', 'te-boton' + (principal ? ' principal' : ''), texto); x.type = 'button'; x.addEventListener('click', accion); pie.append(x); return x; };
+    if (this.probando) boton('Volver al diseño', () => this.entrarDiseno());
+    const e = boton('', () => this.entregar(), true);
+    e.innerHTML = `${Iconos.compartir}<span>Entregar (PDF)</span>`;
+    e.classList.add('con-icono');
+    t.append(pie);
+    for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'dblclick'])
+      t.addEventListener(ev, x => x.stopPropagation(), { passive: true });
+  },
+
+  // ---------- Panel «Hojas de práctica» ----------
+  construir() {
+    document.getElementById('abrir-hoja').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) this.leerArchivo(f, this.aperturaPara || 'resolver');
+    });
+  },
+  leerArchivo(f, para) {
+    const fallo = m => UI.aviso(m || 'Ese archivo no es una hoja de práctica de DibuTec.');
+    if (f.size > 5e6) { fallo('Ese archivo es demasiado grande.'); return; }
+    f.text().then(t => {
+      let d;
+      try { d = JSON.parse(t); } catch (_) { fallo(); return; }
+      this.abrirDef(d, para);
+    }, () => fallo());
+  },
+  abrirDef(d, para) {
+    let v;
+    try { v = this.validar(d); } catch (e) { UI.aviso('Esa hoja de práctica no es válida: ' + e.message); return; }
+    if (para === 'disenar') {
+      if (this.diseno && this.modo !== 'diseno' && (this.diseno.elementos.length || this.hayReferencias(this.diseno.referencias)) &&
+          !confirm(`¿Editar «${v.titulo}»? Si no has guardado «${this.diseno.titulo}» en un archivo, se perderá.`)) return;
+      this.diseno = { titulo: v.titulo, elementos: v.elementos, referencias: v.referencias, papel: v.papel };
+      this.entrarDiseno();
+    } else this.empezarResolver(v);
+  },
+  pintarPanel() {
+    const c = document.getElementById('hojas-cuerpo');
+    c.textContent = '';
+    const crear = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const boton = (icono, texto, accion, clase) => {
+      const b = crear('button', 'btn-texto' + (clase ? ' ' + clase : ''));
+      b.type = 'button'; b.innerHTML = Iconos[icono] + '<span></span>'; b.querySelector('span').textContent = texto;
+      b.addEventListener('click', accion); c.append(b); return b;
+    };
+    const abrir = para => { this.aperturaPara = para; document.getElementById('abrir-hoja').click(); };
+    c.append(crear('h3', null, 'Resolver'));
+    if (this.modo === 'resolver') {
+      c.append(crear('p', 'nota', `Estás resolviendo «${this.def.titulo}».`));
+      boton('compartir', 'Entregar la hoja (PDF)', () => { UI.cerrarPanel(); this.entregar(); }, 'primero');
+      boton('cerrar', 'Salir de la hoja de práctica', () => { UI.cerrarPanel(); this.terminar(); });
+    }
+    boton('abrir', 'Abrir una hoja de práctica', () => abrir('resolver'), 'primero');
+    const lista = crear('div', 'hp-lista');
+    c.append(lista);
+    this.cargarCatalogo(lista);
+    c.append(crear('h3', null, 'Diseñar'));
+    if (this.diseno && this.modo !== 'diseno') boton('hojas', `Seguir diseñando «${this.diseno.titulo}»`, () => this.entrarDiseno(), 'primero');
+    if (this.modo === 'diseno') boton('guardar', 'Guardar la hoja en un archivo', () => { UI.cerrarPanel(); this.guardarArchivo(); }, 'primero');
+    boton('hojas', 'Diseñar una hoja nueva', () => this.nuevoDiseno(), this.diseno && this.modo !== 'diseno' ? '' : 'primero');
+    boton('abrir', 'Editar una hoja guardada', () => abrir('disenar'));
+    c.append(crear('p', 'nota-final', 'El profesor diseña la hoja (marco, textos, casillas para los datos y referencias dibujadas con los instrumentos) y la guarda en un archivo. El alumno la abre, la resuelve con los instrumentos y la entrega en PDF con las aplicaciones de su dispositivo (correo, Classroom, Teams, Drive…).'));
+  },
+  // Hojas publicadas junto a la aplicación (hojas/indice.json); sin conexión o con file:// no hay lista
+  cargarCatalogo(lista) {
+    fetch('hojas/indice.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
+      const hojas = d && Array.isArray(d.hojas) ? d.hojas.filter(h => h && typeof h.archivo === 'string' && /^[\w.-]+\.json$/.test(h.archivo)) : [];
+      for (const h of hojas) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'hp-item';
+        b.innerHTML = '<strong></strong><span></span>';
+        b.querySelector('strong').textContent = h.titulo || h.archivo;
+        b.querySelector('span').textContent = h.descripcion || '';
+        b.addEventListener('click', () => fetch('hojas/' + h.archivo, { cache: 'no-cache' }).then(r => r.json())
+          .then(x => this.abrirDef(x, 'resolver'), () => UI.aviso('No se ha podido abrir esa hoja.')));
+        lista.append(b);
+      }
+    }).catch(() => {});
+  },
+};
+
 function aplicarConfig(clave) {
   const todo = clave === '*';
   const raiz = document.documentElement;
@@ -6479,11 +7563,20 @@ function iniciar() {
 
   const habia = Guardado.recuperar();
   Ejercicio.recuperar();
+  Hojas.recuperar();
   App.seleccionar('lapiz');
   UI.mensaje(habia
     ? 'Aquí está tu dibujo de la última vez. Pulsa ? si necesitas ayuda.'
     : '¡Bienvenido a DibuTec! Toca la hoja con el portaminas para marcar puntos. Pulsa ? para ver la ayuda.');
   if (Ejercicio.def) UI.mensaje(`Sigues con el ejercicio «${Ejercicio.def.titulo}».`);
+  if (Hojas.modo) UI.mensaje(Hojas.modo === 'diseno' ? `Sigues diseñando «${Hojas.diseno.titulo}».` : `Sigues con la hoja de práctica «${Hojas.def.titulo}».`);
+
+  // Abrir una hoja de práctica desde la dirección: index.html?hoja=hojas/lamina.json
+  const rutaHoja = new URLSearchParams(location.search).get('hoja');
+  if (rutaHoja && /^[\w./-]+\.json$/.test(rutaHoja) && !rutaHoja.includes('..') && !rutaHoja.startsWith('/')) {
+    fetch(rutaHoja, { cache: 'no-cache' }).then(r => r.json()).then(d => Hojas.abrirDef(d, 'resolver'))
+      .catch(() => UI.aviso('No se ha podido abrir la hoja de práctica indicada en la dirección.'));
+  }
 
   // Abrir un ejercicio desde la dirección: index.html?ejercicio=ejercicios/mediatriz.json
   const ruta = new URLSearchParams(location.search).get('ejercicio');
@@ -6500,6 +7593,11 @@ function iniciar() {
     else UI.aviso('No hay ningún ejercicio del editor para probar.');
   }
 
+  // Lo pendiente de guardar se guarda ya si se cierra o se esconde la página
+  const guardarYa = () => { if (Guardado.temporizador) { clearTimeout(Guardado.temporizador); Guardado.guardar(); } if (Hojas.modo) Hojas.guardar(); };
+  window.addEventListener('pagehide', guardarYa);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarYa(); });
+
   // Arrastrar un archivo sobre la hoja: ejercicio o dibujo guardado
   window.addEventListener('dragover', e => { e.preventDefault(); });
   window.addEventListener('drop', e => {
@@ -6511,6 +7609,7 @@ function iniciar() {
       let d;
       try { d = JSON.parse(t); } catch (_) { UI.aviso('Solo se pueden abrir archivos de DibuTec (.json).'); return; }
       if (d && d.formato === 'dibutec-ejercicio') Ejercicio.iniciar(d);
+      else if (d && d.formato === 'dibutec-hoja') Hojas.abrirDef(d, Hojas.modo === 'diseno' ? 'disenar' : 'resolver');
       else if (d && d.app === 'DibuTec') Archivo.leer(f);
       else UI.aviso('Ese archivo no es un dibujo ni un ejercicio de DibuTec.');
     });
