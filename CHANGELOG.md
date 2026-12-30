@@ -15,6 +15,23 @@ Los cambios que solo tocan el README o el plan no cambian la versión.
 
 - Pendiente (plan, fase 19): que el alumno pueda guardar en un archivo una hoja de práctica a medias.
 
+## [1.26.0] – 2026-12-30
+
+### Añadido
+- Hojas de práctica, diseño: **imán a los puntos singulares** (bordes, esquinas y centro de la página;
+  vértices, puntos medios y centros de rectángulos, textos y casillas; extremos y puntos medios de las
+  líneas; referencias), con guías y la distancia en milímetros, y las distancias a los bordes de la hoja
+  al mover, estirar o crear un elemento. Botón para activarlo o desactivarlo.
+- Al dibujar con el portaminas y los instrumentos sobre una hoja de práctica, esos puntos también atraen.
+
+### Corregido
+- Diseño en tableta: ya no sale la lupa al arrastrar (parecía un zoom); arrastrar en un sitio vacío
+  mueve la hoja, que puede quedar por debajo de la ventana de opciones.
+- Se pueden elegir, mover y borrar las referencias, y lo que queda dentro de otra caja.
+
+### Cambiado
+- Con dos dedos, el zoom solo empieza al abrir o cerrar los dedos; mientras tanto solo se mueve la hoja.
+
 ## [1.25.0] – 2026-12-30
 
 ### Añadido

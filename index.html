@@ -604,7 +604,7 @@
 
 // Familia de letra de la página, para escribir en los lienzos (leerla del estilo en cada repintado es caro)
 // Versión de la aplicación (historia de cambios en CHANGELOG.md)
-const VERSION = '1.25.0';
+const VERSION = '1.26.0';
 const fuenteDoc = () => fuenteDoc.v || (fuenteDoc.v = getComputedStyle(document.body).fontFamily);
 
 /* =====================================================================
@@ -721,6 +721,7 @@ const Iconos = (() => {
     rectangulo: `<rect class="a" x="3.5" y="5.5" width="17" height="13" rx="1"/>`,
     linea:    `<path d="M5 19 19 5"/><circle class="a" cx="5" cy="19" r="2.2"/><circle class="a" cx="19" cy="5" r="2.2"/>`,
     texto:    `<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>`,
+    iman:     `<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path class="a" d="M6 4.5h3.2v3.6H6zM14.8 4.5H18v3.6h-3.2z"/><path d="M12 20.5v-2M8.5 21l1-1.7M15.5 21l-1-1.7"/>`,
     dato:     `<rect class="a" x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M4.8 16a3.2 3.2 0 0 1 6.4 0M14 10h4.5M14 14h4.5"/>`,
     compartir: `<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1h-2"/>`,
     ayuda:    `<circle class="a" cx="12" cy="12" r="10"/><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4"/><path d="M12 17.5h.01"/>`,
@@ -1848,6 +1849,8 @@ const Snap = {
     };
     const si = k => Config.get(k);
     if (si('imanPuntos')) for (const p of Escena.puntos) probar(1, 'punto', p.x, p.y, p);
+    // Hoja de práctica: bordes, centro, vértices y puntos medios de sus rectángulos y líneas
+    if (si('imanExtremos') && Hojas.modo) for (const q of Hojas.puntosSingulares(null, { referencias: false })) probar(3, 'hoja', q.x, q.y, q);
     if (si('imanExtremos')) for (const r of Escena.rectas) { probar(2, 'extremo', r.x1, r.y1, r); probar(2, 'extremo', r.x2, r.y2, r); }
     for (const a of Escena.arcos) {
       if (si('imanCentros')) probar(3, 'centro', a.cx, a.cy, a);
@@ -2021,7 +2024,8 @@ const Lapiz = {
                     : Geom.esCircunferencia(a.snap.obj) ? ' sobre la circunferencia' : ' sobre el arco')
                 : sn === 'extremo' ? ' en el extremo de la línea'
                 : sn === 'cruce' ? ' en el cruce de dos líneas'
-                : sn === 'centro' ? ' en el centro' : '';
+                : sn === 'centro' ? ' en el centro'
+                : sn === 'hoja' ? ` en ${a.snap.obj.nombre}` : '';
     UI.mensaje(a.modo === 'marca' ? `${nombre} a ${a.grados}° (escala interior: ${180 - a.grados}°).`
       : a.mm != null ? `${nombre} en la marca de ${this.mmTexto(a.mm)}${donde}.` : `${nombre}${donde}.`);
   },
@@ -4638,7 +4642,11 @@ const Entrada = {
       if (toques.length < 2) return;
       const g = this.medirGesto(toques);
       Vista.desplazar(g.mx - this.gesto.mx, g.my - this.gesto.my);
-      if (this.gesto.dist > 0) Vista.zoomEn(g.mx, g.my, g.dist / this.gesto.dist);
+      // Con dos dedos se desplaza la hoja; el zoom solo empieza cuando los dedos se abren o se cierran de verdad
+      // (un 12 %), para que arrastrar no cambie el tamaño sin querer
+      g.inicio = this.gesto.inicio || this.gesto.dist;
+      g.zoom = this.gesto.zoom || (g.inicio > 0 && Math.abs(g.dist / g.inicio - 1) > 0.12);
+      if (g.zoom && this.gesto.dist > 0) Vista.zoomEn(g.mx, g.my, g.dist / (this.gesto.zoom ? this.gesto.dist : g.inicio));
       this.gesto = g;
       return;
     }
@@ -5589,7 +5597,11 @@ const Lupa = {
   D: 150,           // diámetro en px CSS
   aumento: 2.5,
   dedo: null,       // posición del dedo en el lienzo (px CSS)
-  seguir(p) { this.dedo = { x: p.x, y: p.y }; Render.pedir('instrumentos'); },
+  seguir(p) {
+    // Al diseñar una hoja de práctica no hace falta: tapaba lo que se arrastra y parecía un zoom
+    if (App.herramienta === 'hoja') return;
+    this.dedo = { x: p.x, y: p.y }; Render.pedir('instrumentos');
+  },
   ocultar() { this.dedo = null; if (this.el) this.el.style.display = 'none'; },
   // Lo que interesa ver: la punta del portaminas, la mina o la punta seca del compás, el centro del transportador
   objetivo() {
@@ -5649,7 +5661,7 @@ const Ayuda = {
       b('compas', 'Compás', 'Lleva la punta seca a un punto. Arrastra la mina para abrirlo: se pega a los puntos y a las marcas de la regla. Para radios muy pequeños (menos de 12 mm), las partes negras de las patas giran hacia dentro en su tornillo, hasta 5 mm. Para afinar la abertura, gira la rueda del tornillo de ajuste: arrástrala hacia la cabeza para abrir y hacia las puntas para cerrar, o usa encima la rueda del ratón. Gira el asa de arriba para trazar: el compás se pone de pie mientras gira y, al soltarlo, se tumba con la mina levantada. El botón rojo junto al asa apoya o levanta la mina: levantada, el compás gira sin pintar, así puedes llevar la mina hasta donde quieras empezar y apoyarla allí. Puedes cambiarlo a mitad del giro (con otro dedo, con la tecla L o manteniendo Alt). En Configuración › Instrumentos puedes verlo en 3D.'),
       b('transportador', 'Transportador', 'Pon el centro en el vértice del ángulo, gíralo hasta que la base pase por la recta y toca el borde con el portaminas para marcar los grados.'),
       b('deshacer', 'Deshacer', 'Deshace puntos, líneas y también los movimientos de los instrumentos.'),
-      b('hojas', 'Hojas de práctica', 'Desde su botón se diseñan, se resuelven y se entregan. <b>Diseñar:</b> la barra de arriba añade rectángulos, líneas, textos y casillas de datos (nombre, curso, clase, colegio, fecha, calificación, logotipo…), y elige el tamaño y la orientación de la hoja; con «Seleccionar» se mueven, se cambian de tamaño por sus asas y se borran (o con la tecla Supr). Lo que dibujes con el portaminas y los instrumentos queda como referencia para el alumno. «Guardar» crea el archivo de la hoja y «Probar» la resuelve como un alumno. <b>Resolver:</b> abre el archivo, toca las casillas para escribir tus datos y dibuja con los instrumentos; las referencias no se pueden borrar. <b>Entregar</b> crea un PDF de la hoja y abre el menú de compartir del dispositivo (si no puede, lo descarga).'),
+      b('hojas', 'Hojas de práctica', 'Desde su botón se diseñan, se resuelven y se entregan. <b>Diseñar:</b> la barra de arriba añade rectángulos, líneas, textos y casillas de datos (nombre, curso, clase, colegio, fecha, calificación, logotipo…), y elige el tamaño y la orientación de la hoja; con «Seleccionar» se eligen tocándolos (también las referencias), se mueven, se cambian de tamaño por sus asas y se borran (o con la tecla Supr); arrastrar en un sitio vacío mueve la hoja, y con dos dedos se mueve o, abriéndolos y cerrándolos, se acerca. Con el <b>imán</b> lo que mueves se pega a los bordes y el centro de la página, a los vértices, centros y puntos medios de los rectángulos y a los extremos y puntos medios de las líneas; se ven las guías y las distancias en milímetros. Lo que dibujes con el portaminas y los instrumentos queda como referencia para el alumno, y también se pega a esos puntos. «Guardar» crea el archivo de la hoja y «Probar» la resuelve como un alumno. <b>Resolver:</b> abre el archivo, toca las casillas para escribir tus datos y dibuja con los instrumentos; las referencias no se pueden borrar. <b>Entregar</b> crea un PDF de la hoja y abre el menú de compartir del dispositivo (si no puede, lo descarga).'),
       b('guardar', 'Tu dibujo', 'Se guarda solo en este navegador. Desde el botón del disquete puedes empezar una hoja nueva (se guardan los instrumentos, que vuelven a su sitio ordenado, y el portaminas vuelve al primer color y grosor), guardarlo en un archivo, abrirlo o exportarlo como imagen.'),
       `<div class="solo-raton"><h3>Teclas</h3><table class="atajos">
         <tr><td><kbd>P</kbd> Portaminas</td><td><kbd>M</kbd> Mover la hoja</td></tr>
@@ -6538,6 +6550,9 @@ const Hojas = {
   valores: {},            // datos que escribe el alumno
   configPrevia: null,     // papel que había antes de entrar
   sel: null,              // id del elemento elegido al diseñar
+  selRef: null,           // referencia elegida al diseñar ({ tipo, obj })
+  iman: true,             // pegar a los puntos singulares al diseñar
+  guias: [],              // guías de los puntos singulares que se ven al arrastrar
   sub: 'sel',             // herramienta de diseño: sel | rect | linea | texto | dato
   campoNuevo: 'alumno',   // casilla que se coloca con la herramienta «Dato»
   minimizado: false,
@@ -7010,39 +7025,125 @@ const Hojas = {
     return [{ k: 'nw', x: x0, y: y0 }, { k: 'n', x: xm, y: y0 }, { k: 'ne', x: x1, y: y0 }, { k: 'e', x: x1, y: ym },
       { k: 'se', x: x1, y: y1 }, { k: 's', x: xm, y: y1 }, { k: 'sw', x: x0, y: y1 }, { k: 'w', x: x0, y: ym }];
   },
-  tocarElemento(x, y, tol) {
-    const lista = this.diseno.elementos;
-    for (let i = lista.length - 1; i >= 0; i--) {
-      const el = lista[i];
-      if (el.tipo === 'linea') { if (Geom.distSegmento(x, y, el.x1, el.y1, el.x2, el.y2) <= tol) return el; continue; }
-      const c = this.caja(el), dentro = x >= c.x0 - tol && x <= c.x1 + tol && y >= c.y0 - tol && y <= c.y1 + tol;
-      if (!dentro) continue;
-      // Un rectángulo sin relleno solo se coge por el borde (para poder coger lo que tiene dentro)
-      if (el.tipo === 'rect' && !el.relleno) {
-        const enBorde = Math.min(Math.abs(x - c.x0), Math.abs(x - c.x1), Math.abs(y - c.y0), Math.abs(y - c.y1)) <= tol;
-        if (!enBorde) continue;
-      }
-      return el;
+  // ---------- Puntos singulares: atraen al diseñar y se muestran sus distancias ----------
+  // Al diseñar: la página (esquinas, mitades de los bordes y centro), los vértices, puntos medios y centros de
+  // los elementos y, si referencias, las referencias. Al resolver, solo los de los rectángulos y las líneas.
+  // excluir: lo que se está moviendo (sus propios puntos no cuentan)
+  puntosSingulares(excluir = null, { referencias = true } = {}) {
+    const out = [], W = Hoja.ancho, H = Hoja.alto, todos = this.modo === 'diseno';
+    const p = (x, y, nombre, pagina) => out.push({ x, y, nombre, pagina: !!pagina });
+    if (todos) {
+      p(W / 2, H / 2, 'el centro de la página', true);
+      for (const [x, y] of [[0, 0], [W, 0], [0, H], [W, H]]) p(x, y, 'una esquina de la página', true);
+      for (const [x, y] of [[W / 2, 0], [W / 2, H], [0, H / 2], [W, H / 2]]) p(x, y, 'la mitad de un borde de la página', true);
     }
-    return null;
+    for (const el of this.elementos()) {
+      if (el === excluir) continue;
+      if (el.tipo === 'linea') {
+        p(el.x1, el.y1, 'el extremo de una línea'); p(el.x2, el.y2, 'el extremo de una línea');
+        p((el.x1 + el.x2) / 2, (el.y1 + el.y2) / 2, 'el punto medio de una línea');
+        continue;
+      }
+      if (!todos && el.tipo !== 'rect') continue;
+      const q = el.tipo === 'rect' ? 'del rectángulo' : el.tipo === 'texto' ? 'del texto' : 'de la casilla';
+      const x0 = el.x, y0 = el.y, x1 = el.x + el.w, y1 = el.y + el.h, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+      for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) p(x, y, `un vértice ${q}`);
+      for (const [x, y] of [[xm, y0], [xm, y1], [x0, ym], [x1, ym]]) p(x, y, `el punto medio de un lado ${q}`);
+      p(xm, ym, `el centro ${q}`);
+    }
+    if (todos && referencias) {
+      for (const o of Escena.puntos) if (o !== excluir) p(o.x, o.y, `el punto ${o.etiqueta}`);
+      for (const r of Escena.rectas) if (r !== excluir) {
+        p(r.x1, r.y1, 'el extremo de una recta'); p(r.x2, r.y2, 'el extremo de una recta');
+        p((r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2, 'el punto medio de una recta');
+      }
+      for (const a of Escena.arcos) if (a !== excluir) p(a.cx, a.cy, 'el centro de un arco');
+    }
+    return out;
+  },
+  // Puntos propios de un elemento (o referencia) que se pegan a los singulares al moverlo
+  anclas(el) {
+    if (el.tipo === 'linea') return [{ x: el.x1, y: el.y1 }, { x: el.x2, y: el.y2 }, { x: (el.x1 + el.x2) / 2, y: (el.y1 + el.y2) / 2 }];
+    if (el.tipo === 'punto') return [{ x: el.obj.x, y: el.obj.y }];
+    if (el.tipo === 'recta') { const r = el.obj; return [{ x: r.x1, y: r.y1 }, { x: r.x2, y: r.y2 }, { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2 }]; }
+    if (el.tipo === 'arco') return [{ x: el.obj.cx, y: el.obj.cy }];
+    const x0 = el.x, y0 = el.y, x1 = el.x + el.w, y1 = el.y + el.h, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+    return [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [xm, y0], [xm, y1], [x0, ym], [x1, ym], [xm, ym]].map(([x, y]) => ({ x, y }));
+  },
+  radioIman(info) { return (info.tipo === 'touch' ? 16 : 9) / Vista.escala; },
+  // Desplazamiento (dx, dy) de unas anclas ajustado a los puntos singulares cercanos: primero un punto
+  // (las dos coordenadas), si no, la misma vertical u horizontal que alguno. Deja en this.guias lo que se ve
+  imantar(anclas, dx, dy, info, excluir) {
+    this.guias = [];
+    if (!this.iman) return { dx: this.redondear(dx), dy: this.redondear(dy) };
+    // Un punto atrae desde algo más lejos que una alineación, para que las guías no tiren de todo
+    const R = this.radioIman(info), Rg = R * 0.6, P = this.puntosSingulares(excluir);
+    let punto = null, gx = null, gy = null;
+    for (const a of anclas) {
+      const ax = a.x + dx, ay = a.y + dy;
+      for (const t of P) {
+        const ex = t.x - ax, ey = t.y - ay, d = Math.hypot(ex, ey);
+        if (d <= R && (!punto || d < punto.d)) punto = { d, ex, ey, t };
+        if (Math.abs(ex) <= Rg && (!gx || Math.abs(ex) < Math.abs(gx.e) - 1e-6 || (Math.abs(Math.abs(ex) - Math.abs(gx.e)) <= 1e-6 && Math.abs(ey) < gx.lejos)))
+          gx = { e: ex, t, a, lejos: Math.abs(ey) };
+        if (Math.abs(ey) <= Rg && (!gy || Math.abs(ey) < Math.abs(gy.e) - 1e-6 || (Math.abs(Math.abs(ey) - Math.abs(gy.e)) <= 1e-6 && Math.abs(ex) < gy.lejos)))
+          gy = { e: ey, t, a, lejos: Math.abs(ex) };
+      }
+    }
+    if (punto) {
+      this.guias.push({ tipo: 'punto', x: punto.t.x, y: punto.t.y, nombre: punto.t.nombre });
+      return { dx: dx + punto.ex, dy: dy + punto.ey };
+    }
+    const sdx = gx ? dx + gx.e : this.redondear(dx), sdy = gy ? dy + gy.e : this.redondear(dy);
+    if (gx) this.guias.push({ tipo: 'v', x: gx.t.x, y0: gx.t.y, y1: gx.a.y + sdy, nombre: gx.t.nombre });
+    if (gy) this.guias.push({ tipo: 'h', y: gy.t.y, x0: gy.t.x, x1: gy.a.x + sdx, nombre: gy.t.nombre });
+    return { dx: sdx, dy: sdy };
+  },
+  imantarPunto(x, y, info, excluir) { const r = this.imantar([{ x: 0, y: 0 }], x, y, info, excluir); return { x: r.dx, y: r.dy }; },
+  redondear(v) { return Math.round(v * 2) / 2; },     // de medio en medio milímetro
+
+  // ---------- Elegir con el dedo o el ratón ----------
+  // Primero lo que tiene un trazo cerca (líneas, bordes de rectángulos y referencias); si no, la caja más
+  // pequeña que contiene el punto (textos, casillas y el interior de los rectángulos). Así todo se puede elegir
+  tocar(x, y, tol) {
+    let mejor = null;
+    const probar = (d, sel) => { if (d <= tol && (!mejor || d < mejor.d)) mejor = Object.assign({ d }, sel); };
+    const lista = this.diseno.elementos;
+    for (const el of lista) {
+      if (el.tipo === 'linea') probar(Geom.distSegmento(x, y, el.x1, el.y1, el.x2, el.y2), { el });
+      else if (el.tipo === 'rect') {
+        const x0 = el.x, y0 = el.y, x1 = el.x + el.w, y1 = el.y + el.h;
+        const fx = Math.max(x0 - x, 0, x - x1), fy = Math.max(y0 - y, 0, y - y1);
+        probar(fx || fy ? Math.hypot(fx, fy) : Math.min(x - x0, x1 - x, y - y0, y1 - y), { el });
+      }
+    }
+    const r = Escena.buscarElemento(x, y, tol, false);
+    if (r) probar(r.d, { ref: { tipo: r.tipo, obj: r.obj } });
+    if (mejor) return mejor;
+    let caja = null;
+    for (const el of lista) {
+      if (el.tipo === 'linea' || x < el.x || x > el.x + el.w || y < el.y || y > el.y + el.h) continue;
+      const area = el.w * el.h;
+      if (!caja || area < caja.area) caja = { el, area };
+    }
+    return caja ? { el: caja.el } : null;
   },
   tocarAsa(x, y, tol) {
     const el = this.elegido();
     if (!el) return null;
     const a = this.asas(el).find(h => Geom.dist(x, y, h.x, h.y) <= tol);
-    return a ? { el, k: a.k } : null;
+    return a ? { el, k: a.k, x: a.x, y: a.y } : null;
   },
-  redondear(v) { return Math.round(v * 2) / 2; },     // de medio en medio milímetro
 
   // ---------- Herramientas de diseño (acción de la herramienta «hoja») ----------
   elegirSub(sub) {
     this.sub = sub;
-    if (sub !== 'sel') this.sel = null;
+    if (sub !== 'sel') { this.sel = null; this.selRef = null; }
     if (App.herramienta !== 'hoja') App.seleccionar('hoja');
     this.marcarSub();
     this.pintarPropiedades();
     UI.mensaje({
-      sel: 'Seleccionar: toca un elemento para elegirlo, arrástralo para moverlo y usa sus asas para cambiar su tamaño.',
+      sel: 'Seleccionar: toca un elemento para elegirlo, arrástralo para moverlo y usa sus asas para cambiar su tamaño. Arrastra en un sitio vacío para mover la hoja.',
       rect: 'Rectángulo: arrastra de una esquina a la contraria.',
       linea: 'Línea: arrastra de un extremo al otro (se endereza sola cerca de la horizontal y la vertical).',
       texto: 'Texto: toca donde quieras escribir.',
@@ -7051,56 +7152,89 @@ const Hojas = {
     Render.pedir('instrumentos');
   },
   tol(info) { return (info.tipo === 'touch' ? 12 : 7) / Vista.escala; },
+  // Copia de las coordenadas de una referencia, para moverla
+  copiaRef(ref) { return Object.assign({}, ref.obj); },
   abajo(info) {
     if (this.modo !== 'diseno') return;
     const x = info.x, y = info.y;
     this.op = null;
+    this.guias = [];
     if (this.sub === 'sel') {
       const asa = this.tocarAsa(x, y, this.tol(info));
-      if (asa) { this.op = { tipo: 'asa', k: asa.k, el: asa.el, orig: Object.assign({}, asa.el), x, y, movido: false }; return; }
-      const el = this.tocarElemento(x, y, this.tol(info));
-      const doble = el && this._ultimo && this._ultimo.id === el.id && performance.now() - this._ultimo.t < 400;
-      this.sel = el ? el.id : null;
+      if (asa) { this.op = { tipo: 'asa', k: asa.k, el: asa.el, orig: Object.assign({}, asa.el), hx: asa.x, hy: asa.y, x, y, movido: false }; return; }
+      const t = this.tocar(x, y, this.tol(info));
+      if (t && t.el) {
+        const doble = this._ultimo && this._ultimo.id === t.el.id && performance.now() - this._ultimo.t < 400;
+        this.sel = t.el.id; this.selRef = null;
+        this.op = { tipo: 'mover', el: t.el, orig: Object.assign({}, t.el), x, y, movido: false, doble };
+      } else if (t && t.ref) {
+        this.sel = null; this.selRef = t.ref;
+        this.op = { tipo: 'moverRef', ref: t.ref, orig: this.copiaRef(t.ref), x, y, movido: false };
+      } else {
+        // En un sitio vacío: arrastrar mueve la hoja
+        this.sel = null; this.selRef = null;
+        this.op = { tipo: 'vista', sx: info.sx, sy: info.sy };
+      }
       this.pintarPropiedades();
-      if (el) this.op = { tipo: 'mover', el, orig: Object.assign({}, el), x, y, movido: false, doble };
       Render.pedir('instrumentos');
       return;
     }
-    const px = this.redondear(x), py = this.redondear(y);
-    this.op = { tipo: 'crear', x0: px, y0: py, x1: px, y1: py };
+    const p = this.imantarPunto(x, y, info);
+    this.op = { tipo: 'crear', x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+    Render.pedir('instrumentos');
   },
   mover(info) {
     const op = this.op;
     if (!op) return;
+    if (op.tipo === 'vista') {
+      Vista.desplazar(info.sx - op.sx, info.sy - op.sy);
+      op.sx = info.sx; op.sy = info.sy;
+      return;
+    }
     if (op.tipo === 'crear') {
-      op.x1 = this.redondear(info.x); op.y1 = this.redondear(info.y);
-      if (this.sub === 'linea') this.enderezar(op, 'x0', 'y0', 'x1', 'y1');
+      const p = this.imantarPunto(info.x, info.y, info);
+      op.x1 = p.x; op.y1 = p.y;
+      if (this.sub === 'linea' && !this.guias.length) this.enderezar(op, 'x0', 'y0', 'x1', 'y1');
       Render.pedir('instrumentos');
       return;
     }
-    const dx = this.redondear(info.x - op.x), dy = this.redondear(info.y - op.y);
+    const rdx = info.x - op.x, rdy = info.y - op.y;
     if (!op.movido) {
-      if (Math.hypot(info.x - op.x, info.y - op.y) * Vista.escala < 3) return;
+      if (Math.hypot(rdx, rdy) * Vista.escala < 3) return;
       Historial.registrar();
       op.movido = true;
     }
-    const el = op.el, o = op.orig;
+    const o = op.orig;
     if (op.tipo === 'mover') {
+      const el = op.el, { dx, dy } = this.imantar(this.anclas(o), rdx, rdy, info, el);
       if (el.tipo === 'linea') Object.assign(el, { x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy });
       else Object.assign(el, { x: o.x + dx, y: o.y + dy });
-    } else if (el.tipo === 'linea') {
-      const [kx, ky, fx, fy] = op.k === 'p1' ? ['x1', 'y1', 'x2', 'y2'] : ['x2', 'y2', 'x1', 'y1'];
-      el[kx] = o[kx] + dx; el[ky] = o[ky] + dy;
-      this.enderezar(el, fx, fy, kx, ky);
+      Render.pedir('papel', 'instrumentos');
+    } else if (op.tipo === 'moverRef') {
+      const r = op.ref, { dx, dy } = this.imantar(this.anclas({ tipo: r.tipo, obj: o }), rdx, rdy, info, r.obj);
+      if (r.tipo === 'punto') Object.assign(r.obj, { x: o.x + dx, y: o.y + dy });
+      else if (r.tipo === 'recta') Object.assign(r.obj, { x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy });
+      else Object.assign(r.obj, { cx: o.cx + dx, cy: o.cy + dy });
+      Render.pedir('dibujo', 'instrumentos');
     } else {
-      let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
-      if (op.k.includes('w')) x0 = Math.min(x1 - 2, o.x + dx);
-      if (op.k.includes('e')) x1 = Math.max(x0 + 2, o.x + o.w + dx);
-      if (op.k.includes('n')) y0 = Math.min(y1 - 2, o.y + dy);
-      if (op.k.includes('s')) y1 = Math.max(y0 + 2, o.y + o.h + dy);
-      Object.assign(el, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+      // Asa: su punto se pega a los singulares
+      const el = op.el, q = this.imantarPunto(op.hx + rdx, op.hy + rdy, info, el);
+      if (el.tipo === 'linea') {
+        const [kx, ky, fx, fy] = op.k === 'p1' ? ['x1', 'y1', 'x2', 'y2'] : ['x2', 'y2', 'x1', 'y1'];
+        el[kx] = q.x; el[ky] = q.y;
+        if (!this.guias.length) this.enderezar(el, fx, fy, kx, ky);
+      } else {
+        let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+        if (op.k.includes('w')) x0 = Math.min(x1 - 2, q.x);
+        if (op.k.includes('e')) x1 = Math.max(x0 + 2, q.x);
+        if (op.k.includes('n')) y0 = Math.min(y1 - 2, q.y);
+        if (op.k.includes('s')) y1 = Math.max(y0 + 2, q.y);
+        // Un asa del medio de un lado solo mueve ese lado: las guías del otro eje no valen
+        if (op.k.length === 1) this.guias = this.guias.filter(g => g.tipo === 'punto' || (g.tipo === 'v') === (op.k === 'e' || op.k === 'w'));
+        Object.assign(el, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+      }
+      Render.pedir('papel', 'instrumentos');
     }
-    Render.pedir('papel', 'instrumentos');
   },
   // Cerca de la horizontal o de la vertical (3°), la línea se endereza
   enderezar(o, ax, ay, bx, by) {
@@ -7111,10 +7245,17 @@ const Hojas = {
   arriba(info) {
     const op = this.op;
     this.op = null;
-    if (!op) return;
+    const guias = this.guias || [];
+    this.guias = [];
+    Render.pedir('instrumentos');
+    if (!op || op.tipo === 'vista') return;
+    if (op.tipo === 'moverRef') { if (op.movido) this.cambiado(); return; }
     if (op.tipo === 'mover' || op.tipo === 'asa') {
-      if (op.movido) this.cambiado();
-      else if (op.tipo === 'mover') {
+      if (op.movido) {
+        this.cambiado();
+        const g = guias.find(x => x.tipo === 'punto');
+        if (g) UI.mensaje(`Pegado a ${g.nombre}.`);
+      } else if (op.tipo === 'mover') {
         if (op.doble && op.el.tipo === 'texto') this.editarTexto(op.el);
         else if (op.doble && op.el.tipo === 'dato') this.editarEtiqueta(op.el);
         this._ultimo = { id: op.el.id, t: performance.now() };
@@ -7137,6 +7278,7 @@ const Hojas = {
     this.diseno.elementos.push(el);
     this.sub = 'sel';
     this.sel = el.id;
+    this.selRef = null;
     this.marcarSub();
     this.cambiado();
     Sonido.tocar('punto');
@@ -7144,19 +7286,40 @@ const Hojas = {
   },
   pasar(info) {
     if (this.modo !== 'diseno' || this.sub !== 'sel') { Entrada.cursorInstrumento(null); return; }
-    const t = this.tol(info), sobre = this.tocarAsa(info.x, info.y, t) || this.tocarElemento(info.x, info.y, t);
+    const t = this.tol(info), sobre = this.tocarAsa(info.x, info.y, t) || this.tocar(info.x, info.y, t);
     Entrada.cursorInstrumento(sobre ? { modo: 'mover' } : null);
   },
   salir() { Entrada.cursorInstrumento(null); },
   cancelar() {
-    if (this.op && this.op.movido && this.op.el) Object.assign(this.op.el, this.op.orig);
+    const op = this.op;
+    if (op && op.movido) {
+      if (op.el) Object.assign(op.el, op.orig);
+      if (op.ref) Object.assign(op.ref.obj, op.orig);
+    }
     this.op = null;
-    Render.pedir('papel', 'instrumentos');
+    this.guias = [];
+    Render.pedir('papel', 'dibujo', 'instrumentos');
   },
-  // Contornos de las cajas sin borde, el elemento elegido con sus asas y lo que se está creando
+  // Caja (mm) de lo que se está creando, moviendo o estirando, para medir sus distancias a los bordes
+  cajaActiva() {
+    const op = this.op;
+    if (!op || op.tipo === 'vista') return null;
+    if (op.tipo === 'crear') {
+      if (this.sub !== 'rect' && this.sub !== 'linea') return { x0: op.x0, y0: op.y0, x1: op.x0, y1: op.y0 };
+      return { x0: Math.min(op.x0, op.x1), y0: Math.min(op.y0, op.y1), x1: Math.max(op.x0, op.x1), y1: Math.max(op.y0, op.y1) };
+    }
+    if (!op.movido) return null;
+    if (op.el) return this.caja(op.el);
+    const o = op.ref.obj;
+    if (op.ref.tipo === 'punto') return { x0: o.x, y0: o.y, x1: o.x, y1: o.y };
+    if (op.ref.tipo === 'recta') return { x0: Math.min(o.x1, o.x2), y0: Math.min(o.y1, o.y2), x1: Math.max(o.x1, o.x2), y1: Math.max(o.y1, o.y2) };
+    return { x0: o.cx, y0: o.cy, x1: o.cx, y1: o.cy };
+  },
+  // Contornos de las cajas sin borde, lo elegido con sus asas, lo que se está creando, las guías de los
+  // puntos singulares y las distancias a los bordes de la hoja
   overlay(ctx) {
     if (this.modo !== 'diseno') return;
-    const px = 1 / Vista.escala;
+    const px = 1 / Vista.escala, mm = v => `${(Math.round(v * 10) / 10).toString().replace('.', ',')} mm`;
     ctx.save();
     ctx.lineWidth = px;
     ctx.setLineDash([4 * px, 3 * px]);
@@ -7169,12 +7332,13 @@ const Hojas = {
       ctx.lineWidth = 1.5 * px;
       if (el.tipo === 'linea') { ctx.beginPath(); ctx.moveTo(el.x1, el.y1); ctx.lineTo(el.x2, el.y2); ctx.stroke(); }
       else ctx.strokeRect(el.x, el.y, el.w, el.h);
-      const r = 4.5 * px;
+      const r = (Entrada.lapizDigitalActivo || matchMedia('(pointer: coarse)').matches ? 7 : 4.5) * px;
       for (const a of this.asas(el)) {
         ctx.beginPath(); ctx.rect(a.x - r, a.y - r, 2 * r, 2 * r);
         ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
       }
     }
+    if (this.selRef) Dibujo.resaltar(ctx, this.selRef, 'rgba(47, 111, 208, .75)');
     const op = this.op;
     if (op && op.tipo === 'crear' && (this.sub === 'rect' || this.sub === 'linea')) {
       ctx.strokeStyle = '#2f6fd0';
@@ -7184,23 +7348,70 @@ const Hojas = {
       if (this.sub === 'rect') ctx.rect(Math.min(op.x0, op.x1), Math.min(op.y0, op.y1), Math.abs(op.x1 - op.x0), Math.abs(op.y1 - op.y0));
       else { ctx.moveTo(op.x0, op.y0); ctx.lineTo(op.x1, op.y1); }
       ctx.stroke();
-      const largo = this.sub === 'linea' ? `${Math.hypot(op.x1 - op.x0, op.y1 - op.y0).toFixed(1).replace('.', ',')} mm`
-        : `${Math.abs(op.x1 - op.x0).toFixed(1).replace('.', ',')} × ${Math.abs(op.y1 - op.y0).toFixed(1).replace('.', ',')} mm`;
-      UI.mensaje(largo);
+      ctx.setLineDash([]);
+      const t = this.sub === 'linea' ? mm(Math.hypot(op.x1 - op.x0, op.y1 - op.y0)) : `${mm(Math.abs(op.x1 - op.x0)).slice(0, -3)} × ${mm(Math.abs(op.y1 - op.y0))}`;
+      this.rotulo(ctx, t, op.x1 + 4 * px, op.y1 + 4 * px, '#2f6fd0', 'izquierda');
     }
+    // Distancias a los bordes de la hoja
+    const c = this.cajaActiva();
+    if (c) {
+      const W = Hoja.ancho, H = Hoja.alto, xm = (c.x0 + c.x1) / 2, ym = (c.y0 + c.y1) / 2, gris = 'rgba(60, 70, 90, .75)';
+      ctx.strokeStyle = gris; ctx.lineWidth = px; ctx.setLineDash([2 * px, 2 * px]);
+      ctx.beginPath();
+      ctx.moveTo(0, ym); ctx.lineTo(c.x0, ym); ctx.moveTo(c.x1, ym); ctx.lineTo(W, ym);
+      ctx.moveTo(xm, 0); ctx.lineTo(xm, c.y0); ctx.moveTo(xm, c.y1); ctx.lineTo(xm, H);
+      ctx.stroke(); ctx.setLineDash([]);
+      if (c.x0 > 0.05) this.rotulo(ctx, mm(c.x0), c.x0 / 2, ym, gris);
+      if (W - c.x1 > 0.05) this.rotulo(ctx, mm(W - c.x1), (c.x1 + W) / 2, ym, gris);
+      if (c.y0 > 0.05) this.rotulo(ctx, mm(c.y0), xm, c.y0 / 2, gris);
+      if (H - c.y1 > 0.05) this.rotulo(ctx, mm(H - c.y1), xm, (c.y1 + H) / 2, gris);
+    }
+    // Guías de los puntos singulares, con la distancia hasta ellos
+    const rosa = '#d6336c';
+    for (const g of this.guias || []) {
+      ctx.strokeStyle = rosa; ctx.fillStyle = rosa; ctx.lineWidth = 1.2 * px;
+      if (g.tipo === 'punto') {
+        ctx.beginPath(); ctx.arc(g.x, g.y, 5 * px, 0, Geom.DOS_PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(g.x, g.y, 1.6 * px, 0, Geom.DOS_PI); ctx.fill();
+        this.rotulo(ctx, g.nombre, g.x + 8 * px, g.y - 8 * px, rosa, 'izquierda');
+        continue;
+      }
+      ctx.setLineDash([5 * px, 3 * px]);
+      ctx.beginPath();
+      if (g.tipo === 'v') { ctx.moveTo(g.x, g.y0); ctx.lineTo(g.x, g.y1); } else { ctx.moveTo(g.x0, g.y); ctx.lineTo(g.x1, g.y); }
+      ctx.stroke(); ctx.setLineDash([]);
+      const [ex, ey] = g.tipo === 'v' ? [g.x, g.y0] : [g.x0, g.y];
+      ctx.beginPath(); ctx.arc(ex, ey, 2.2 * px, 0, Geom.DOS_PI); ctx.fill();
+      const d = g.tipo === 'v' ? Math.abs(g.y1 - g.y0) : Math.abs(g.x1 - g.x0);
+      if (d > 0.05) this.rotulo(ctx, mm(d), g.tipo === 'v' ? g.x : (g.x0 + g.x1) / 2, g.tipo === 'v' ? (g.y0 + g.y1) / 2 : g.y, rosa);
+    }
+    ctx.restore();
+  },
+  // Rótulo con fondo blanco (tamaño fijo en pantalla)
+  rotulo(ctx, t, x, y, color, alinear = 'centro') {
+    const px = 1 / Vista.escala, tam = 11 * px;
+    ctx.save();
+    ctx.font = `600 ${tam}px ${fuenteDoc()}`;
+    const w = ctx.measureText(t).width + 8 * px, h = tam + 6 * px, x0 = alinear === 'centro' ? x - w / 2 : x;
+    ctx.fillStyle = 'rgba(255, 255, 255, .92)';
+    ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, 3 * px); ctx.fill();
+    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(t, x0 + 4 * px, y + 0.5 * px);
     ctx.restore();
   },
   // Al deshacer o rehacer mientras se diseña
   restaurarElementos(lista) {
     this.diseno.elementos = JSON.parse(JSON.stringify(lista));
     if (!this.elegido()) this.sel = null;
+    this.selRef = null;
     this.op = null;
+    this.guias = [];
     this.pintarPropiedades();
     Render.pedir('papel', 'instrumentos');
     this.programarGuardado();
   },
   cambiado() {
-    Render.pedir('papel', 'instrumentos');
+    Render.pedir('papel', 'dibujo', 'instrumentos');
     this.pintarPropiedades();
     this.programarGuardado();
   },
@@ -7213,6 +7424,14 @@ const Hojas = {
     this.cambiado();
   },
   eliminar() {
+    if (this.selRef) {
+      Historial.registrar();
+      Escena.eliminar(this.selRef);
+      this.selRef = null;
+      this.cambiado();
+      UI.mensaje('Referencia borrada. Si te has equivocado, pulsa deshacer.');
+      return;
+    }
     const el = this.elegido();
     if (!el) return;
     Historial.registrar();
@@ -7254,6 +7473,7 @@ const Hojas = {
   },
   tecla(e) {
     if (this.modo !== 'diseno' || App.herramienta !== 'hoja') return false;
+    if (this.selRef && (e.key === 'Delete' || e.key === 'Backspace')) { this.eliminar(); return true; }
     const el = this.elegido();
     if (!el) return false;
     if (e.key === 'Delete' || e.key === 'Backspace') { this.eliminar(); return true; }
@@ -7345,7 +7565,10 @@ const Hojas = {
     for (const k in this.CAMPOS) { const o = crear('option', null, this.CAMPOS[k].nombre); o.value = k; campo.append(o); }
     campo.value = this.campoNuevo;
     campo.addEventListener('change', () => { this.campoNuevo = campo.value; this.elegirSub('dato'); });
-    fila.append(campo, crear('span', 'bh-sep'));
+    const iman = UI.crearBoton({ nombre: 'Imán: pegar a bordes, centros, vértices y puntos medios', icono: 'iman', conmutable: true,
+      alPulsar: () => { this.iman = !this.iman; iman.setAttribute('aria-pressed', this.iman); UI.mensaje(this.iman ? 'Imán activado: los elementos se pegan a los puntos singulares y se ven sus distancias.' : 'Imán desactivado: los elementos se mueven de medio en medio milímetro.'); } });
+    iman.setAttribute('aria-pressed', this.iman);
+    fila.append(campo, crear('span', 'bh-sep'), iman, crear('span', 'bh-sep'));
     const hoja = crear('select', 'bh-select');
     hoja.setAttribute('aria-label', 'Tamaño y orientación de la hoja');
     for (const [v, t] of this.HOJAS) { const o = crear('option', null, t); o.value = v; hoja.append(o); }
@@ -7373,9 +7596,18 @@ const Hojas = {
     if (!p || this.modo !== 'diseno') return;
     p.textContent = '';
     const el = this.elegido();
+    const crear = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    if (!el && this.selRef) {
+      const r = this.selRef, que = r.tipo === 'punto' ? `Punto ${r.obj.etiqueta} de referencia` : r.tipo === 'recta' ? 'Recta de referencia'
+        : Geom.esCircunferencia(r.obj) ? 'Circunferencia de referencia' : 'Arco de referencia';
+      p.hidden = false;
+      p.append(crear('span', 'bh-prop', `${que}: arrástrala para moverla.`));
+      const x = crear('button', 'te-boton peligro', 'Borrar');
+      x.type = 'button'; x.addEventListener('click', () => this.eliminar()); p.append(x);
+      return;
+    }
     p.hidden = !el;
     if (!el) return;
-    const crear = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const select = (nombre, ops, valor, alCambiar) => {
       const l = crear('label', 'bh-prop'), s = crear('select', 'bh-select');
       l.append(crear('span', null, nombre), s);
