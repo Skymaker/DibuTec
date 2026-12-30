@@ -15,6 +15,24 @@ Los cambios que solo tocan el README o el plan no cambian la versión.
 
 - Pendiente (plan, fase 19): que el alumno pueda guardar en un archivo una hoja de práctica a medias.
 
+## [1.27.0] – 2026-12-30
+
+### Añadido
+- Hojas de práctica, diseño:
+  - **Circunferencias y arcos**: la circunferencia se arrastra del centro al radio; el arco, del centro al
+    principio y después alrededor hasta el final (en un sentido u otro). Asas para el radio y los extremos,
+    y campos de radio, principio y fin.
+  - **Giro de los rectángulos** con un asa redonda (se pega cada 15°) o con el campo «Giro»; se estiran
+    girados y se pueden elegir por cualquier parte.
+  - **Dividir en partes iguales** las líneas y los círculos (2 a 12): las divisiones son puntos singulares
+    que atraen, con una marquita al diseñar, y no se imprimen.
+  - **Ortogonalidad obligatoria**: líneas y movimientos solo en horizontal o en vertical, y giros y arcos de
+    15 en 15°.
+  - **Distancias a los elementos de alrededor** al mover, estirar o crear (y a los bordes de la hoja si no
+    hay nada en medio).
+- Los cuadrantes, extremos, puntos medios y divisiones de los círculos también son puntos singulares, al
+  diseñar y al resolver.
+
 ## [1.26.0] – 2026-12-30
 
 ### Añadido

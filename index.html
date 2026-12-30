@@ -304,7 +304,11 @@
     min-height: 36px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 10px; background: #fff;
     font: inherit; font-size: 14px; color: var(--texto); max-width: 190px;
   }
-  @media (pointer: coarse) { .bh-select { min-height: 44px; } }
+  .bh-num {
+    width: 64px; min-height: 36px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 10px; background: #fff;
+    font: inherit; font-size: 16px; color: var(--texto); text-align: right;
+  }
+  @media (pointer: coarse) { .bh-select, .bh-num { min-height: 44px; } }
   .bh-prop { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-suave); }
   .bh-nota { margin: 8px 2px 0; font-size: 13px; color: var(--texto-suave); line-height: 1.4; }
   .caja-flotante {
@@ -604,7 +608,7 @@
 
 // Familia de letra de la página, para escribir en los lienzos (leerla del estilo en cada repintado es caro)
 // Versión de la aplicación (historia de cambios en CHANGELOG.md)
-const VERSION = '1.26.0';
+const VERSION = '1.27.0';
 const fuenteDoc = () => fuenteDoc.v || (fuenteDoc.v = getComputedStyle(document.body).fontFamily);
 
 /* =====================================================================
@@ -721,6 +725,9 @@ const Iconos = (() => {
     rectangulo: `<rect class="a" x="3.5" y="5.5" width="17" height="13" rx="1"/>`,
     linea:    `<path d="M5 19 19 5"/><circle class="a" cx="5" cy="19" r="2.2"/><circle class="a" cx="19" cy="5" r="2.2"/>`,
     texto:    `<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>`,
+    circulo:  `<circle class="a" cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.3"/><path d="M12 12h8"/>`,
+    arcoHoja: `<path d="M4 16a8 8 0 0 1 16 0"/><circle cx="12" cy="16" r="1.3"/><path d="M12 16 4 16M12 16l8 0" stroke-dasharray="2 2"/>`,
+    orto:     `<path d="M5 4v15h15"/><path class="a" d="M5 14h5v5"/><path d="M14 4l3 3-3 3"/>`,
     iman:     `<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path class="a" d="M6 4.5h3.2v3.6H6zM14.8 4.5H18v3.6h-3.2z"/><path d="M12 20.5v-2M8.5 21l1-1.7M15.5 21l-1-1.7"/>`,
     dato:     `<rect class="a" x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M4.8 16a3.2 3.2 0 0 1 6.4 0M14 10h4.5M14 14h4.5"/>`,
     compartir: `<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1h-2"/>`,
@@ -5661,7 +5668,7 @@ const Ayuda = {
       b('compas', 'Compás', 'Lleva la punta seca a un punto. Arrastra la mina para abrirlo: se pega a los puntos y a las marcas de la regla. Para radios muy pequeños (menos de 12 mm), las partes negras de las patas giran hacia dentro en su tornillo, hasta 5 mm. Para afinar la abertura, gira la rueda del tornillo de ajuste: arrástrala hacia la cabeza para abrir y hacia las puntas para cerrar, o usa encima la rueda del ratón. Gira el asa de arriba para trazar: el compás se pone de pie mientras gira y, al soltarlo, se tumba con la mina levantada. El botón rojo junto al asa apoya o levanta la mina: levantada, el compás gira sin pintar, así puedes llevar la mina hasta donde quieras empezar y apoyarla allí. Puedes cambiarlo a mitad del giro (con otro dedo, con la tecla L o manteniendo Alt). En Configuración › Instrumentos puedes verlo en 3D.'),
       b('transportador', 'Transportador', 'Pon el centro en el vértice del ángulo, gíralo hasta que la base pase por la recta y toca el borde con el portaminas para marcar los grados.'),
       b('deshacer', 'Deshacer', 'Deshace puntos, líneas y también los movimientos de los instrumentos.'),
-      b('hojas', 'Hojas de práctica', 'Desde su botón se diseñan, se resuelven y se entregan. <b>Diseñar:</b> la barra de arriba añade rectángulos, líneas, textos y casillas de datos (nombre, curso, clase, colegio, fecha, calificación, logotipo…), y elige el tamaño y la orientación de la hoja; con «Seleccionar» se eligen tocándolos (también las referencias), se mueven, se cambian de tamaño por sus asas y se borran (o con la tecla Supr); arrastrar en un sitio vacío mueve la hoja, y con dos dedos se mueve o, abriéndolos y cerrándolos, se acerca. Con el <b>imán</b> lo que mueves se pega a los bordes y el centro de la página, a los vértices, centros y puntos medios de los rectángulos y a los extremos y puntos medios de las líneas; se ven las guías y las distancias en milímetros. Lo que dibujes con el portaminas y los instrumentos queda como referencia para el alumno, y también se pega a esos puntos. «Guardar» crea el archivo de la hoja y «Probar» la resuelve como un alumno. <b>Resolver:</b> abre el archivo, toca las casillas para escribir tus datos y dibuja con los instrumentos; las referencias no se pueden borrar. <b>Entregar</b> crea un PDF de la hoja y abre el menú de compartir del dispositivo (si no puede, lo descarga).'),
+      b('hojas', 'Hojas de práctica', 'Desde su botón se diseñan, se resuelven y se entregan. <b>Diseñar:</b> la barra de arriba añade rectángulos, líneas, circunferencias, arcos (primero arrastra del centro al principio y luego alrededor hasta el final), textos y casillas de datos (nombre, curso, clase, colegio, fecha, calificación, logotipo…), y elige el tamaño y la orientación de la hoja; con «Seleccionar» se eligen tocándolos (también las referencias), se mueven, se cambian de tamaño por sus asas, los rectángulos se giran con su asa redonda (de grado en grado, o en el campo «Giro») y se borran (o con la tecla Supr); las líneas y los círculos se pueden «Dividir en» partes iguales, cuyas divisiones son puntos singulares que atraen pero no se imprimen; arrastrar en un sitio vacío mueve la hoja, y con dos dedos se mueve o, abriéndolos y cerrándolos, se acerca. Con el <b>imán</b> lo que mueves se pega a los bordes y el centro de la página, a los vértices, centros y puntos medios de los rectángulos y a los extremos y puntos medios de las líneas; se ven las guías y las distancias en milímetros hasta los elementos de alrededor y los bordes de la hoja. Con la <b>ortogonalidad obligatoria</b>, las líneas y los movimientos van solo en horizontal o en vertical, y los giros y los arcos de 15 en 15°. Lo que dibujes con el portaminas y los instrumentos queda como referencia para el alumno, y también se pega a esos puntos. «Guardar» crea el archivo de la hoja y «Probar» la resuelve como un alumno. <b>Resolver:</b> abre el archivo, toca las casillas para escribir tus datos y dibuja con los instrumentos; las referencias no se pueden borrar. <b>Entregar</b> crea un PDF de la hoja y abre el menú de compartir del dispositivo (si no puede, lo descarga).'),
       b('guardar', 'Tu dibujo', 'Se guarda solo en este navegador. Desde el botón del disquete puedes empezar una hoja nueva (se guardan los instrumentos, que vuelven a su sitio ordenado, y el portaminas vuelve al primer color y grosor), guardarlo en un archivo, abrirlo o exportarlo como imagen.'),
       `<div class="solo-raton"><h3>Teclas</h3><table class="atajos">
         <tr><td><kbd>P</kbd> Portaminas</td><td><kbd>M</kbd> Mover la hoja</td></tr>
@@ -6552,6 +6559,7 @@ const Hojas = {
   sel: null,              // id del elemento elegido al diseñar
   selRef: null,           // referencia elegida al diseñar ({ tipo, obj })
   iman: true,             // pegar a los puntos singulares al diseñar
+  orto: false,            // ortogonalidad obligatoria: líneas y movimientos en horizontal o vertical, giros de 15 en 15°
   guias: [],              // guías de los puntos singulares que se ven al arrastrar
   sub: 'sel',             // herramienta de diseño: sel | rect | linea | texto | dato
   campoNuevo: 'alumno',   // casilla que se coloca con la herramienta «Dato»
@@ -6559,7 +6567,7 @@ const Hojas = {
   clave: 'dibutec.hojas',
   CLAVES_PAPEL: ['papel', 'cuadro', 'triangulo', 'colorLineas', 'colorPapel', 'hoja', 'margen', 'imanCuadricula'],
   TINTA: '#1f2433',
-  TIPOS: ['rect', 'linea', 'texto', 'dato'],
+  TIPOS: ['rect', 'linea', 'circulo', 'texto', 'dato'],
   CAMPOS: {
     alumno:  { nombre: 'Nombre y apellidos', cartela: 'alumno', ancho: 100 },
     nivel:   { nombre: 'Curso', cartela: 'nivel', ancho: 40 },
@@ -6591,15 +6599,21 @@ const Hojas = {
       if (e.tipo === 'linea') {
         if (![e.x1, e.y1, e.x2, e.y2].every(fin)) continue;
         Object.assign(o, { x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 });
+      } else if (e.tipo === 'circulo') {
+        if (![e.cx, e.cy].every(fin)) continue;
+        Object.assign(o, { cx: e.cx, cy: e.cy, r: num(e.r, 20, 0.5, 1000) });
+        if (fin(e.a0) && fin(e.a1) && Math.abs(e.a1 - e.a0) % 360 > 0.01) { o.a0 = ((e.a0 % 360) + 360) % 360; o.a1 = ((e.a1 % 360) + 360) % 360; }
       } else {
         if (![e.x, e.y].every(fin)) continue;
         Object.assign(o, { x: e.x, y: e.y, w: num(e.w, 40, 2, 1000), h: num(e.h, 10, 2, 1000) });
       }
-      if (e.tipo === 'rect' || e.tipo === 'linea') {
+      if (e.tipo === 'rect' || e.tipo === 'linea' || e.tipo === 'circulo') {
         o.g = this.GROSORES.includes(e.g) ? e.g : 0.5;
         if (e.discontinua) o.discontinua = true;
-        if (e.tipo === 'rect' && e.relleno) o.relleno = true;
+        if (e.tipo !== 'linea' && e.relleno) o.relleno = true;
       }
+      if (e.tipo === 'rect' && fin(e.rot) && e.rot % 360) o.rot = ((e.rot % 360) + 540) % 360 - 180 || 180;
+      if ((e.tipo === 'linea' || e.tipo === 'circulo') && Number.isInteger(e.div) && e.div >= 2 && e.div <= 24) o.div = e.div;
       if (e.tipo === 'texto') {
         o.texto = txt(e.texto, 2000);
         o.tam = this.TAMANOS.some(t => t[0] === e.tam) ? e.tam : 4;
@@ -6946,16 +6960,13 @@ const Hojas = {
     ctx.lineJoin = 'miter';
     for (const el of this.elementos()) {
       ctx.setLineDash([]);
-      if (el.tipo === 'rect' || el.tipo === 'linea') {
+      if (el.tipo === 'rect' || el.tipo === 'linea' || el.tipo === 'circulo') {
         ctx.strokeStyle = tinta;
         ctx.lineWidth = el.g;
         if (el.discontinua) ctx.setLineDash([3 * Math.max(1, el.g * 2), 1.6 * Math.max(1, el.g * 2)]);
-        if (el.tipo === 'rect') {
-          if (el.relleno) { ctx.fillStyle = 'rgba(31, 36, 51, .08)'; ctx.fillRect(el.x, el.y, el.w, el.h); }
-          ctx.strokeRect(el.x, el.y, el.w, el.h);
-        } else {
-          ctx.beginPath(); ctx.moveTo(el.x1, el.y1); ctx.lineTo(el.x2, el.y2); ctx.stroke();
-        }
+        this.contorno(ctx, el);
+        if (el.relleno && el.tipo !== 'linea') { ctx.fillStyle = 'rgba(31, 36, 51, .08)'; ctx.fill(); }
+        ctx.stroke();
       } else if (el.tipo === 'texto') {
         const t = el.texto || (diseno ? 'Texto' : '');
         ctx.font = `${el.negrita ? 700 : 400} ${el.tam}px ${fuente}`;
@@ -7015,20 +7026,70 @@ const Hojas = {
   },
 
   // ---------- Geometría de los elementos ----------
+  // Ángulos en grados, en sentido contrario a las agujas del reloj (como en clase). El giro de un rectángulo
+  // es alrededor de su centro; un círculo sin a0/a1 es una circunferencia y con ellos un arco de a0 a a1.
+  rad: Math.PI / 180,
+  girar(x, y, cx, cy, g) {
+    if (!g) return { x, y };
+    const a = g * this.rad, c = Math.cos(a), s = Math.sin(a), dx = x - cx, dy = y - cy;
+    return { x: cx + dx * c + dy * s, y: cy - dx * s + dy * c };
+  },
+  centro(el) { return el.tipo === 'circulo' ? { x: el.cx, y: el.cy } : el.tipo === 'linea' ? { x: (el.x1 + el.x2) / 2, y: (el.y1 + el.y2) / 2 } : { x: el.x + el.w / 2, y: el.y + el.h / 2 }; },
+  // Punto de un rectángulo en sus coordenadas propias (u, v de 0 a 1) pasado a la hoja
+  enRect(el, u, v) { return this.girar(el.x + u * el.w, el.y + v * el.h, el.x + el.w / 2, el.y + el.h / 2, el.rot || 0); },
+  esquinas(el) { return [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => this.enRect(el, u, v)); },
+  esArco(el) { return el.tipo === 'circulo' && Number.isFinite(el.a0) && Number.isFinite(el.a1); },
+  barrido(el) { if (!this.esArco(el)) return 360; const b = ((el.a1 - el.a0) % 360 + 360) % 360; return b || 360; },
+  enCirculo(el, g) { return { x: el.cx + el.r * Math.cos(g * this.rad), y: el.cy - el.r * Math.sin(g * this.rad) }; },
+  // ¿El ángulo g (grados) cae dentro del arco?
+  dentroArco(el, g) { if (!this.esArco(el)) return true; return ((g - el.a0) % 360 + 360) % 360 <= this.barrido(el) + 1e-9; },
+  angulo(el, x, y) { return Math.atan2(el.cy - y, x - el.cx) / this.rad; },
+  // Puntos que dividen una línea o un arco en partes iguales (sin los extremos)
+  divisiones(el) {
+    const n = el.div | 0, out = [];
+    if (n < 2) return out;
+    if (el.tipo === 'linea') for (let i = 1; i < n; i++) out.push({ x: el.x1 + (el.x2 - el.x1) * i / n, y: el.y1 + (el.y2 - el.y1) * i / n });
+    else if (el.tipo === 'circulo') {
+      const b = this.barrido(el), a0 = this.esArco(el) ? el.a0 : 0;
+      for (let i = this.esArco(el) ? 1 : 0; i < n; i++) out.push(this.enCirculo(el, a0 + b * i / n));
+    }
+    return out;
+  },
   caja(el) {
     if (el.tipo === 'linea') return { x0: Math.min(el.x1, el.x2), y0: Math.min(el.y1, el.y2), x1: Math.max(el.x1, el.x2), y1: Math.max(el.y1, el.y2) };
+    if (el.tipo === 'circulo') {
+      const pts = [];
+      if (this.esArco(el)) pts.push(this.enCirculo(el, el.a0), this.enCirculo(el, el.a1));
+      for (const g of [0, 90, 180, 270]) if (this.dentroArco(el, g)) pts.push(this.enCirculo(el, g));
+      return this.cajaDe(pts);
+    }
+    if (el.tipo === 'rect' && el.rot) return this.cajaDe(this.esquinas(el));
     return { x0: el.x, y0: el.y, x1: el.x + el.w, y1: el.y + el.h };
   },
+  cajaDe(pts) {
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  },
+  // Distancia del asa de giro al lado de arriba (mm, según el zoom)
+  sepGiro() { return (matchMedia('(pointer: coarse)').matches ? 26 : 18) / Vista.escala; },
   asas(el) {
     if (el.tipo === 'linea') return [{ k: 'p1', x: el.x1, y: el.y1 }, { k: 'p2', x: el.x2, y: el.y2 }];
-    const { x0, y0, x1, y1 } = this.caja(el), xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
-    return [{ k: 'nw', x: x0, y: y0 }, { k: 'n', x: xm, y: y0 }, { k: 'ne', x: x1, y: y0 }, { k: 'e', x: x1, y: ym },
-      { k: 'se', x: x1, y: y1 }, { k: 's', x: xm, y: y1 }, { k: 'sw', x: x0, y: y1 }, { k: 'w', x: x0, y: ym }];
+    if (el.tipo === 'circulo') {
+      if (!this.esArco(el)) return [{ k: 'r', ...this.enCirculo(el, 0) }];
+      return [{ k: 'a0', ...this.enCirculo(el, el.a0) }, { k: 'a1', ...this.enCirculo(el, el.a1) }, { k: 'r', ...this.enCirculo(el, el.a0 + this.barrido(el) / 2) }];
+    }
+    const out = [['nw', 0, 0], ['n', .5, 0], ['ne', 1, 0], ['e', 1, .5], ['se', 1, 1], ['s', .5, 1], ['sw', 0, 1], ['w', 0, .5]]
+      .map(([k, u, v]) => ({ k, ...this.enRect(el, u, v) }));
+    if (el.tipo === 'rect') {
+      const c = this.centro(el);
+      out.push({ k: 'giro', ...this.girar(c.x, el.y - this.sepGiro(), c.x, c.y, el.rot || 0) });
+    }
+    return out;
   },
   // ---------- Puntos singulares: atraen al diseñar y se muestran sus distancias ----------
-  // Al diseñar: la página (esquinas, mitades de los bordes y centro), los vértices, puntos medios y centros de
-  // los elementos y, si referencias, las referencias. Al resolver, solo los de los rectángulos y las líneas.
-  // excluir: lo que se está moviendo (sus propios puntos no cuentan)
+  // Al diseñar: la página (esquinas, mitades de los bordes y centro), los vértices, puntos medios, centros y
+  // divisiones de los elementos y, si referencias, las referencias. Al resolver, los de los rectángulos,
+  // las líneas y los círculos. excluir: lo que se está moviendo (sus propios puntos no cuentan)
   puntosSingulares(excluir = null, { referencias = true } = {}) {
     const out = [], W = Hoja.ancho, H = Hoja.alto, todos = this.modo === 'diseno';
     const p = (x, y, nombre, pagina) => out.push({ x, y, nombre, pagina: !!pagina });
@@ -7039,17 +7100,29 @@ const Hojas = {
     }
     for (const el of this.elementos()) {
       if (el === excluir) continue;
+      const n = el.div | 0;
       if (el.tipo === 'linea') {
         p(el.x1, el.y1, 'el extremo de una línea'); p(el.x2, el.y2, 'el extremo de una línea');
         p((el.x1 + el.x2) / 2, (el.y1 + el.y2) / 2, 'el punto medio de una línea');
+        this.divisiones(el).forEach((q, i) => p(q.x, q.y, `la división ${i + 1} de ${n} de una línea`));
+        continue;
+      }
+      if (el.tipo === 'circulo') {
+        const que = this.esArco(el) ? 'del arco' : 'de la circunferencia';
+        p(el.cx, el.cy, `el centro ${que}`);
+        if (this.esArco(el)) {
+          for (const g of [el.a0, el.a1]) { const q = this.enCirculo(el, g); p(q.x, q.y, 'el extremo del arco'); }
+          const q = this.enCirculo(el, el.a0 + this.barrido(el) / 2); p(q.x, q.y, 'el punto medio del arco');
+        }
+        for (const g of [0, 90, 180, 270]) if (this.dentroArco(el, g)) { const q = this.enCirculo(el, g); p(q.x, q.y, `un cuadrante ${que}`); }
+        this.divisiones(el).forEach((q, i) => p(q.x, q.y, `la división ${(this.esArco(el) ? i + 1 : i)} de ${n} ${que}`));
         continue;
       }
       if (!todos && el.tipo !== 'rect') continue;
       const q = el.tipo === 'rect' ? 'del rectángulo' : el.tipo === 'texto' ? 'del texto' : 'de la casilla';
-      const x0 = el.x, y0 = el.y, x1 = el.x + el.w, y1 = el.y + el.h, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
-      for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) p(x, y, `un vértice ${q}`);
-      for (const [x, y] of [[xm, y0], [xm, y1], [x0, ym], [x1, ym]]) p(x, y, `el punto medio de un lado ${q}`);
-      p(xm, ym, `el centro ${q}`);
+      for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const a = this.enRect(el, u, v); p(a.x, a.y, `un vértice ${q}`); }
+      for (const [u, v] of [[.5, 0], [.5, 1], [0, .5], [1, .5]]) { const a = this.enRect(el, u, v); p(a.x, a.y, `el punto medio de un lado ${q}`); }
+      const c = this.centro(el); p(c.x, c.y, `el centro ${q}`);
     }
     if (todos && referencias) {
       for (const o of Escena.puntos) if (o !== excluir) p(o.x, o.y, `el punto ${o.etiqueta}`);
@@ -7063,12 +7136,17 @@ const Hojas = {
   },
   // Puntos propios de un elemento (o referencia) que se pegan a los singulares al moverlo
   anclas(el) {
-    if (el.tipo === 'linea') return [{ x: el.x1, y: el.y1 }, { x: el.x2, y: el.y2 }, { x: (el.x1 + el.x2) / 2, y: (el.y1 + el.y2) / 2 }];
+    if (el.tipo === 'linea') return [{ x: el.x1, y: el.y1 }, { x: el.x2, y: el.y2 }, { x: (el.x1 + el.x2) / 2, y: (el.y1 + el.y2) / 2 }, ...this.divisiones(el)];
+    if (el.tipo === 'circulo') {
+      const out = [{ x: el.cx, y: el.cy }];
+      if (this.esArco(el)) out.push(this.enCirculo(el, el.a0), this.enCirculo(el, el.a1));
+      for (const g of [0, 90, 180, 270]) if (this.dentroArco(el, g)) out.push(this.enCirculo(el, g));
+      return out;
+    }
     if (el.tipo === 'punto') return [{ x: el.obj.x, y: el.obj.y }];
     if (el.tipo === 'recta') { const r = el.obj; return [{ x: r.x1, y: r.y1 }, { x: r.x2, y: r.y2 }, { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2 }]; }
     if (el.tipo === 'arco') return [{ x: el.obj.cx, y: el.obj.cy }];
-    const x0 = el.x, y0 = el.y, x1 = el.x + el.w, y1 = el.y + el.h, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
-    return [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [xm, y0], [xm, y1], [x0, ym], [x1, ym], [xm, ym]].map(([x, y]) => ({ x, y }));
+    return [[0, 0], [1, 0], [0, 1], [1, 1], [.5, 0], [.5, 1], [0, .5], [1, .5], [.5, .5]].map(([u, v]) => this.enRect(el, u, v));
   },
   radioIman(info) { return (info.tipo === 'touch' ? 16 : 9) / Vista.escala; },
   // Desplazamiento (dx, dy) de unas anclas ajustado a los puntos singulares cercanos: primero un punto
@@ -7100,30 +7178,58 @@ const Hojas = {
     return { dx: sdx, dy: sdy };
   },
   imantarPunto(x, y, info, excluir) { const r = this.imantar([{ x: 0, y: 0 }], x, y, info, excluir); return { x: r.dx, y: r.dy }; },
+  // Punto (x, y) obligado a la horizontal o la vertical de (ox, oy); quita las guías que dejan de valer
+  ortogonal(ox, oy, p) {
+    const q = Math.abs(p.x - ox) >= Math.abs(p.y - oy) ? { x: p.x, y: oy } : { x: ox, y: p.y };
+    this.guias = this.guias.filter(g => g.tipo === 'punto' ? Math.hypot(g.x - q.x, g.y - q.y) < 1e-6
+      : g.tipo === 'v' ? Math.abs(g.x - q.x) < 1e-6 : Math.abs(g.y - q.y) < 1e-6);
+    return q;
+  },
   redondear(v) { return Math.round(v * 2) / 2; },     // de medio en medio milímetro
+  // Ángulo de giro o de un arco: con ortogonalidad, de 15 en 15°; si no, se pega a ellos al pasar cerca (3°)
+  ajustarAngulo(g) {
+    const m = Math.round(g / 15) * 15;
+    if (this.orto || Math.abs(g - m) <= 3) return m;
+    return Math.round(g);
+  },
 
   // ---------- Elegir con el dedo o el ratón ----------
-  // Primero lo que tiene un trazo cerca (líneas, bordes de rectángulos y referencias); si no, la caja más
-  // pequeña que contiene el punto (textos, casillas y el interior de los rectángulos). Así todo se puede elegir
+  // Primero lo que tiene un trazo cerca (líneas, círculos, bordes de rectángulos y referencias); si no, la caja
+  // más pequeña que contiene el punto (textos, casillas, el interior de rectángulos y circunferencias)
+  distTrazo(el, x, y) {
+    if (el.tipo === 'linea') return Geom.distSegmento(x, y, el.x1, el.y1, el.x2, el.y2);
+    if (el.tipo === 'circulo') {
+      if (this.dentroArco(el, this.angulo(el, x, y))) return Math.abs(Math.hypot(x - el.cx, y - el.cy) - el.r);
+      const a = this.enCirculo(el, el.a0), b = this.enCirculo(el, el.a1);
+      return Math.min(Math.hypot(x - a.x, y - a.y), Math.hypot(x - b.x, y - b.y));
+    }
+    if (el.tipo === 'rect') {
+      const c = this.centro(el), q = this.girar(x, y, c.x, c.y, -(el.rot || 0));
+      const x0 = el.x, y0 = el.y, x1 = el.x + el.w, y1 = el.y + el.h;
+      const fx = Math.max(x0 - q.x, 0, q.x - x1), fy = Math.max(y0 - q.y, 0, q.y - y1);
+      return fx || fy ? Math.hypot(fx, fy) : Math.min(q.x - x0, x1 - q.x, q.y - y0, y1 - q.y);
+    }
+    return Infinity;
+  },
+  dentro(el, x, y) {
+    if (el.tipo === 'linea') return false;
+    if (el.tipo === 'circulo') return !this.esArco(el) && Math.hypot(x - el.cx, y - el.cy) <= el.r;
+    const c = this.centro(el), q = this.girar(x, y, c.x, c.y, -(el.rot || 0));
+    return q.x >= el.x && q.x <= el.x + el.w && q.y >= el.y && q.y <= el.y + el.h;
+  },
+  area(el) { return el.tipo === 'circulo' ? Math.PI * el.r * el.r : el.w * el.h; },
   tocar(x, y, tol) {
     let mejor = null;
     const probar = (d, sel) => { if (d <= tol && (!mejor || d < mejor.d)) mejor = Object.assign({ d }, sel); };
     const lista = this.diseno.elementos;
-    for (const el of lista) {
-      if (el.tipo === 'linea') probar(Geom.distSegmento(x, y, el.x1, el.y1, el.x2, el.y2), { el });
-      else if (el.tipo === 'rect') {
-        const x0 = el.x, y0 = el.y, x1 = el.x + el.w, y1 = el.y + el.h;
-        const fx = Math.max(x0 - x, 0, x - x1), fy = Math.max(y0 - y, 0, y - y1);
-        probar(fx || fy ? Math.hypot(fx, fy) : Math.min(x - x0, x1 - x, y - y0, y1 - y), { el });
-      }
-    }
+    for (const el of lista) probar(this.distTrazo(el, x, y), { el });
     const r = Escena.buscarElemento(x, y, tol, false);
     if (r) probar(r.d, { ref: { tipo: r.tipo, obj: r.obj } });
     if (mejor) return mejor;
     let caja = null;
     for (const el of lista) {
-      if (el.tipo === 'linea' || x < el.x || x > el.x + el.w || y < el.y || y > el.y + el.h) continue;
-      const area = el.w * el.h;
+      if (!this.dentro(el, x, y)) continue;
+      const area = this.area(el);
       if (!caja || area < caja.area) caja = { el, area };
     }
     return caja ? { el: caja.el } : null;
@@ -7137,15 +7243,18 @@ const Hojas = {
 
   // ---------- Herramientas de diseño (acción de la herramienta «hoja») ----------
   elegirSub(sub) {
+    if (this.op && this.op.tipo === 'arco2') { this.op = null; Render.pedir('instrumentos'); }
     this.sub = sub;
     if (sub !== 'sel') { this.sel = null; this.selRef = null; }
     if (App.herramienta !== 'hoja') App.seleccionar('hoja');
     this.marcarSub();
     this.pintarPropiedades();
     UI.mensaje({
-      sel: 'Seleccionar: toca un elemento para elegirlo, arrástralo para moverlo y usa sus asas para cambiar su tamaño. Arrastra en un sitio vacío para mover la hoja.',
+      sel: 'Seleccionar: toca un elemento para elegirlo, arrástralo para moverlo, usa sus asas para cambiar su tamaño y el asa redonda de un rectángulo para girarlo. Arrastra en un sitio vacío para mover la hoja.',
       rect: 'Rectángulo: arrastra de una esquina a la contraria.',
       linea: 'Línea: arrastra de un extremo al otro (se endereza sola cerca de la horizontal y la vertical).',
+      circulo: 'Circunferencia: arrastra desde el centro hasta donde quieras el radio.',
+      arco: 'Arco: arrastra desde el centro hasta donde empieza el arco; después, arrastra para elegir dónde acaba.',
       texto: 'Texto: toca donde quieras escribir.',
       dato: `Casilla de datos: toca donde quieras poner «${this.CAMPOS[this.campoNuevo].nombre}».`,
     }[sub]);
@@ -7157,8 +7266,10 @@ const Hojas = {
   abajo(info) {
     if (this.modo !== 'diseno') return;
     const x = info.x, y = info.y;
-    this.op = null;
     this.guias = [];
+    // Segundo paso del arco: arrastrar elige dónde acaba
+    if (this.op && this.op.tipo === 'arco2') { this.op.arrastrando = true; this.moverFinArco(info); return; }
+    this.op = null;
     if (this.sub === 'sel') {
       const asa = this.tocarAsa(x, y, this.tol(info));
       if (asa) { this.op = { tipo: 'asa', k: asa.k, el: asa.el, orig: Object.assign({}, asa.el), hx: asa.x, hy: asa.y, x, y, movido: false }; return; }
@@ -7183,6 +7294,19 @@ const Hojas = {
     this.op = { tipo: 'crear', x0: p.x, y0: p.y, x1: p.x, y1: p.y };
     Render.pedir('instrumentos');
   },
+  moverFinArco(info) {
+    const op = this.op, el = { cx: op.cx, cy: op.cy };
+    const q = this.imantarPunto(info.x, info.y, info);
+    const g = this.angulo(el, q.x, q.y), pegado = this.guias.some(x => x.tipo === 'punto');
+    // El sentido sale de cómo se mueve el dedo: se acumula el giro desde el principio del arco
+    const d = ((g - op.ult) % 360 + 540) % 360 - 180;
+    op.b = Geom.clamp(op.b + d, -359.5, 359.5);
+    op.ult = g;
+    // Pegado a un punto singular, el ángulo exacto; si no, de grado en grado (o de 15 en 15°)
+    if (!pegado) this.guias = [];
+    op.bAjustado = pegado ? op.b : this.ajustarAngulo(op.b);
+    Render.pedir('instrumentos');
+  },
   mover(info) {
     const op = this.op;
     if (!op) return;
@@ -7191,50 +7315,94 @@ const Hojas = {
       op.sx = info.sx; op.sy = info.sy;
       return;
     }
+    if (op.tipo === 'arco2') { if (op.arrastrando) this.moverFinArco(info); return; }
     if (op.tipo === 'crear') {
-      const p = this.imantarPunto(info.x, info.y, info);
+      let p = this.imantarPunto(info.x, info.y, info);
+      if (this.sub === 'linea' && this.orto) p = this.ortogonal(op.x0, op.y0, p);
       op.x1 = p.x; op.y1 = p.y;
-      if (this.sub === 'linea' && !this.guias.length) this.enderezar(op, 'x0', 'y0', 'x1', 'y1');
+      if (this.sub === 'linea' && !this.orto && !this.guias.length) this.enderezar(op, 'x0', 'y0', 'x1', 'y1');
       Render.pedir('instrumentos');
       return;
     }
-    const rdx = info.x - op.x, rdy = info.y - op.y;
+    let rdx = info.x - op.x, rdy = info.y - op.y;
     if (!op.movido) {
       if (Math.hypot(rdx, rdy) * Vista.escala < 3) return;
       Historial.registrar();
       op.movido = true;
     }
     const o = op.orig;
-    if (op.tipo === 'mover') {
-      const el = op.el, { dx, dy } = this.imantar(this.anclas(o), rdx, rdy, info, el);
-      if (el.tipo === 'linea') Object.assign(el, { x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy });
-      else Object.assign(el, { x: o.x + dx, y: o.y + dy });
-      Render.pedir('papel', 'instrumentos');
-    } else if (op.tipo === 'moverRef') {
-      const r = op.ref, { dx, dy } = this.imantar(this.anclas({ tipo: r.tipo, obj: o }), rdx, rdy, info, r.obj);
-      if (r.tipo === 'punto') Object.assign(r.obj, { x: o.x + dx, y: o.y + dy });
-      else if (r.tipo === 'recta') Object.assign(r.obj, { x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy });
-      else Object.assign(r.obj, { cx: o.cx + dx, cy: o.cy + dy });
-      Render.pedir('dibujo', 'instrumentos');
-    } else {
-      // Asa: su punto se pega a los singulares
-      const el = op.el, q = this.imantarPunto(op.hx + rdx, op.hy + rdy, info, el);
-      if (el.tipo === 'linea') {
-        const [kx, ky, fx, fy] = op.k === 'p1' ? ['x1', 'y1', 'x2', 'y2'] : ['x2', 'y2', 'x1', 'y1'];
-        el[kx] = q.x; el[ky] = q.y;
-        if (!this.guias.length) this.enderezar(el, fx, fy, kx, ky);
-      } else {
-        let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
-        if (op.k.includes('w')) x0 = Math.min(x1 - 2, q.x);
-        if (op.k.includes('e')) x1 = Math.max(x0 + 2, q.x);
-        if (op.k.includes('n')) y0 = Math.min(y1 - 2, q.y);
-        if (op.k.includes('s')) y1 = Math.max(y0 + 2, q.y);
-        // Un asa del medio de un lado solo mueve ese lado: las guías del otro eje no valen
-        if (op.k.length === 1) this.guias = this.guias.filter(g => g.tipo === 'punto' || (g.tipo === 'v') === (op.k === 'e' || op.k === 'w'));
-        Object.assign(el, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+    if (op.tipo === 'mover' || op.tipo === 'moverRef') {
+      // Con ortogonalidad, solo en horizontal o en vertical
+      if (this.orto) { if (Math.abs(rdx) >= Math.abs(rdy)) rdy = 0; else rdx = 0; }
+      const excl = op.tipo === 'mover' ? op.el : op.ref.obj;
+      let { dx, dy } = this.imantar(this.anclas(op.tipo === 'mover' ? o : { tipo: op.ref.tipo, obj: o }), rdx, rdy, info, excl);
+      if (this.orto) {
+        if (rdy === 0) { dy = 0; this.guias = this.guias.filter(g => g.tipo === 'v'); }
+        else { dx = 0; this.guias = this.guias.filter(g => g.tipo === 'h'); }
       }
-      Render.pedir('papel', 'instrumentos');
+      if (op.tipo === 'mover') {
+        const el = op.el;
+        if (el.tipo === 'linea') Object.assign(el, { x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy });
+        else if (el.tipo === 'circulo') Object.assign(el, { cx: o.cx + dx, cy: o.cy + dy });
+        else Object.assign(el, { x: o.x + dx, y: o.y + dy });
+        Render.pedir('papel', 'instrumentos');
+      } else {
+        const r = op.ref;
+        if (r.tipo === 'punto') Object.assign(r.obj, { x: o.x + dx, y: o.y + dy });
+        else if (r.tipo === 'recta') Object.assign(r.obj, { x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy });
+        else Object.assign(r.obj, { cx: o.cx + dx, cy: o.cy + dy });
+        Render.pedir('dibujo', 'instrumentos');
+      }
+      return;
     }
+    // Asas
+    const el = op.el;
+    if (op.k === 'giro') {
+      const c = this.centro(o);
+      const g = Math.atan2(c.y - info.y, info.x - c.x) / this.rad - 90;
+      let rot = this.ajustarAngulo(((g % 360) + 540) % 360 - 180);
+      if (rot === -180) rot = 180;
+      this.guias = [];
+      // El centro no se mueve al girar
+      el.rot = rot || undefined;
+      if (!el.rot) delete el.rot;
+      Render.pedir('papel', 'instrumentos');
+      return;
+    }
+    const crudo = { x: op.hx + rdx, y: op.hy + rdy };
+    let q = this.imantarPunto(crudo.x, crudo.y, info, el);
+    const pegado = this.guias.some(x => x.tipo === 'punto');
+    if (el.tipo === 'linea') {
+      const [kx, ky, fx, fy] = op.k === 'p1' ? ['x1', 'y1', 'x2', 'y2'] : ['x2', 'y2', 'x1', 'y1'];
+      if (this.orto) q = this.ortogonal(el[fx], el[fy], q);
+      el[kx] = q.x; el[ky] = q.y;
+      if (!this.orto && !this.guias.length) this.enderezar(el, fx, fy, kx, ky);
+    } else if (el.tipo === 'circulo') {
+      if (op.k === 'r') { el.r = Math.max(1, this.guias.length ? Math.hypot(q.x - el.cx, q.y - el.cy) : this.redondear(Math.hypot(q.x - el.cx, q.y - el.cy))); }
+      else {
+        let g = pegado ? this.angulo(el, q.x, q.y) : this.ajustarAngulo(this.angulo(el, crudo.x, crudo.y));
+        if (!pegado) this.guias = [];
+        el[op.k] = Math.round(g * 1000) / 1000;
+        if (Math.abs(((el.a1 - el.a0) % 360 + 360) % 360) < 0.5) el[op.k] = o[op.k];
+      }
+    } else {
+      // Rectángulo (girado o no), texto o casilla: el lado contrario al asa se queda quieto
+      const rot = el.rot || 0, c0 = this.centro(o);
+      // Girado, solo se pega a un punto (las guías horizontales y verticales no le sirven)
+      if (rot && !pegado) q = crudo;
+      const l = this.girar(q.x, q.y, c0.x, c0.y, -rot);
+      let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+      if (op.k.includes('w')) x0 = Math.min(x1 - 2, l.x);
+      if (op.k.includes('e')) x1 = Math.max(x0 + 2, l.x);
+      if (op.k.includes('n')) y0 = Math.min(y1 - 2, l.y);
+      if (op.k.includes('s')) y1 = Math.max(y0 + 2, l.y);
+      // Un asa del medio de un lado solo mueve ese lado: las guías del otro eje no valen
+      if (op.k.length === 1 && !rot) this.guias = this.guias.filter(g => g.tipo === 'punto' || (g.tipo === 'v') === (op.k === 'e' || op.k === 'w'));
+      if (rot) this.guias = this.guias.filter(g => g.tipo === 'punto');
+      const nc = this.girar((x0 + x1) / 2, (y0 + y1) / 2, c0.x, c0.y, rot), w = x1 - x0, h = y1 - y0;
+      Object.assign(el, { x: nc.x - w / 2, y: nc.y - h / 2, w, h });
+    }
+    Render.pedir('papel', 'instrumentos');
   },
   // Cerca de la horizontal o de la vertical (3°), la línea se endereza
   enderezar(o, ax, ay, bx, by) {
@@ -7254,7 +7422,8 @@ const Hojas = {
       if (op.movido) {
         this.cambiado();
         const g = guias.find(x => x.tipo === 'punto');
-        if (g) UI.mensaje(`Pegado a ${g.nombre}.`);
+        if (op.k === 'giro') UI.mensaje(`Rectángulo girado ${op.el.rot || 0}°.`);
+        else if (g) UI.mensaje(`Pegado a ${g.nombre}.`);
       } else if (op.tipo === 'mover') {
         if (op.doble && op.el.tipo === 'texto') this.editarTexto(op.el);
         else if (op.doble && op.el.tipo === 'dato') this.editarEtiqueta(op.el);
@@ -7262,17 +7431,38 @@ const Hojas = {
       }
       return;
     }
+    const sub = this.sub;
+    // Arco: el primer arrastre fija el centro, el radio y el principio; el segundo, el final
+    if (op.tipo === 'crear' && sub === 'arco') {
+      const r = Math.hypot(op.x1 - op.x0, op.y1 - op.y0);
+      if (r < 1) { UI.mensaje('Arrastra desde el centro hasta donde empieza el arco.'); return; }
+      const a0 = this.ajustarAngulo(this.angulo({ cx: op.x0, cy: op.y0 }, op.x1, op.y1));
+      this.op = { tipo: 'arco2', cx: op.x0, cy: op.y0, r, a0, ult: a0, b: 0, bAjustado: 0 };
+      UI.mensaje('Ahora arrastra alrededor del centro hasta donde acaba el arco.');
+      return;
+    }
+    if (op.tipo === 'arco2') {
+      if (!op.arrastrando) { this.op = op; return; }
+      if (Math.abs(op.bAjustado) < 1) { op.arrastrando = false; this.op = op; return; }
+      const b = op.bAjustado, a0 = b > 0 ? op.a0 : op.a0 + b, a1 = b > 0 ? op.a0 + b : op.a0;
+      const norm = g => Math.round((((g % 360) + 360) % 360) * 1000) / 1000;
+      this.anadir({ tipo: 'circulo', cx: op.cx, cy: op.cy, r: op.r, a0: norm(a0), a1: norm(a1), g: 0.5 });
+      return;
+    }
     // Crear un elemento nuevo
-    const sub = this.sub, w = Math.abs(op.x1 - op.x0), h = Math.abs(op.y1 - op.y0), x = Math.min(op.x0, op.x1), y = Math.min(op.y0, op.y1);
+    const w = Math.abs(op.x1 - op.x0), h = Math.abs(op.y1 - op.y0), x = Math.min(op.x0, op.x1), y = Math.min(op.y0, op.y1);
     let el;
     if (sub === 'rect') el = w < 2 && h < 2 ? { tipo: 'rect', x: op.x0, y: op.y0, w: 60, h: 40, g: 0.5 } : { tipo: 'rect', x, y, w: Math.max(w, 2), h: Math.max(h, 2), g: 0.5 };
     else if (sub === 'linea') el = w < 2 && h < 2 ? { tipo: 'linea', x1: op.x0, y1: op.y0, x2: op.x0 + 60, y2: op.y0, g: 0.5 } : { tipo: 'linea', x1: op.x0, y1: op.y0, x2: op.x1, y2: op.y1, g: 0.5 };
+    else if (sub === 'circulo') { const r = Math.hypot(op.x1 - op.x0, op.y1 - op.y0); el = { tipo: 'circulo', cx: op.x0, cy: op.y0, r: r < 1 ? 20 : r, g: 0.5 }; }
     else if (sub === 'texto') el = { tipo: 'texto', x: op.x0, y: op.y0, w: Math.max(30, Math.min(120, Hoja.ancho - op.x0 - 10)), h: 8, texto: '', tam: 4, alinear: 'izquierda' };
     else if (sub === 'dato') {
       const c = this.CAMPOS[this.campoNuevo];
       el = { tipo: 'dato', campo: this.campoNuevo, x: op.x0, y: op.y0, w: c.ancho, h: c.alto || 10, borde: true };
     }
-    if (!el) return;
+    if (el) this.anadir(el);
+  },
+  anadir(el) {
     Historial.registrar();
     el.id = this.diseno.elementos.reduce((m, e) => Math.max(m, e.id), 0) + 1;
     this.diseno.elementos.push(el);
@@ -7285,26 +7475,29 @@ const Hojas = {
     if (el.tipo === 'texto') this.editarTexto(el, true);
   },
   pasar(info) {
+    if (this.modo === 'diseno' && this.op && this.op.tipo === 'arco2') { this.moverFinArco(info); return; }
     if (this.modo !== 'diseno' || this.sub !== 'sel') { Entrada.cursorInstrumento(null); return; }
-    const t = this.tol(info), sobre = this.tocarAsa(info.x, info.y, t) || this.tocar(info.x, info.y, t);
-    Entrada.cursorInstrumento(sobre ? { modo: 'mover' } : null);
+    const t = this.tol(info), asa = this.tocarAsa(info.x, info.y, t), sobre = asa || this.tocar(info.x, info.y, t);
+    Entrada.cursorInstrumento(asa && asa.k === 'giro' ? { modo: 'girar' } : sobre ? { modo: 'mover' } : null);
   },
   salir() { Entrada.cursorInstrumento(null); },
   cancelar() {
     const op = this.op;
     if (op && op.movido) {
-      if (op.el) Object.assign(op.el, op.orig);
+      if (op.el) { for (const k of Object.keys(op.el)) if (!(k in op.orig)) delete op.el[k]; Object.assign(op.el, op.orig); }
       if (op.ref) Object.assign(op.ref.obj, op.orig);
     }
     this.op = null;
     this.guias = [];
     Render.pedir('papel', 'dibujo', 'instrumentos');
   },
-  // Caja (mm) de lo que se está creando, moviendo o estirando, para medir sus distancias a los bordes
+  // Caja (mm) de lo que se está creando, moviendo o estirando, para medir sus distancias
   cajaActiva() {
     const op = this.op;
     if (!op || op.tipo === 'vista') return null;
+    if (op.tipo === 'arco2') return { x0: op.cx - op.r, y0: op.cy - op.r, x1: op.cx + op.r, y1: op.cy + op.r };
     if (op.tipo === 'crear') {
+      if (this.sub === 'circulo') { const r = Math.hypot(op.x1 - op.x0, op.y1 - op.y0); return { x0: op.x0 - r, y0: op.y0 - r, x1: op.x0 + r, y1: op.y0 + r }; }
       if (this.sub !== 'rect' && this.sub !== 'linea') return { x0: op.x0, y0: op.y0, x1: op.x0, y1: op.y0 };
       return { x0: Math.min(op.x0, op.x1), y0: Math.min(op.y0, op.y1), x1: Math.max(op.x0, op.x1), y1: Math.max(op.y0, op.y1) };
     }
@@ -7313,58 +7506,158 @@ const Hojas = {
     const o = op.ref.obj;
     if (op.ref.tipo === 'punto') return { x0: o.x, y0: o.y, x1: o.x, y1: o.y };
     if (op.ref.tipo === 'recta') return { x0: Math.min(o.x1, o.x2), y0: Math.min(o.y1, o.y2), x1: Math.max(o.x1, o.x2), y1: Math.max(o.y1, o.y2) };
-    return { x0: o.cx, y0: o.cy, x1: o.cx, y1: o.cy };
+    return { x0: o.cx - o.r, y0: o.cy - o.r, x1: o.cx + o.r, y1: o.cy + o.r };
   },
-  // Contornos de las cajas sin borde, lo elegido con sus asas, lo que se está creando, las guías de los
-  // puntos singulares y las distancias a los bordes de la hoja
+  // Lados de lo dibujado (elementos, referencias y bordes de la página) para medir distancias a ellos:
+  // v = trazos verticales { x, a, b } y h = horizontales { y, a, b }
+  ladosVecinos(excluir) {
+    const v = [], h = [], W = Hoja.ancho, H = Hoja.alto;
+    const caja = (c, pag) => { v.push({ x: c.x0, a: c.y0, b: c.y1, pag }, { x: c.x1, a: c.y0, b: c.y1, pag }); h.push({ y: c.y0, a: c.x0, b: c.x1, pag }, { y: c.y1, a: c.x0, b: c.x1, pag }); };
+    const seg = (x1, y1, x2, y2) => {
+      if (Math.abs(x1 - x2) < 1e-6) v.push({ x: x1, a: Math.min(y1, y2), b: Math.max(y1, y2) });
+      else if (Math.abs(y1 - y2) < 1e-6) h.push({ y: y1, a: Math.min(x1, x2), b: Math.max(x1, x2) });
+      else caja({ x0: Math.min(x1, x2), y0: Math.min(y1, y2), x1: Math.max(x1, x2), y1: Math.max(y1, y2) });
+    };
+    caja({ x0: 0, y0: 0, x1: W, y1: H }, true);
+    for (const el of this.elementos()) {
+      if (el === excluir) continue;
+      if (el.tipo === 'linea') seg(el.x1, el.y1, el.x2, el.y2);
+      else caja(this.caja(el));
+    }
+    if (this.modo === 'diseno') {
+      for (const p of Escena.puntos) if (p !== excluir) caja({ x0: p.x, y0: p.y, x1: p.x, y1: p.y });
+      for (const r of Escena.rectas) if (r !== excluir) seg(r.x1, r.y1, r.x2, r.y2);
+      for (const a of Escena.arcos) if (a !== excluir) caja({ x0: a.cx - a.r, y0: a.cy - a.r, x1: a.cx + a.r, y1: a.cy + a.r });
+    }
+    return { v, h };
+  },
+  // Distancia libre desde la caja c hasta lo más cercano a la izquierda, derecha, arriba y abajo
+  distanciasVecinos(c, excluir) {
+    const { v, h } = this.ladosVecinos(excluir), e = 1e-6, out = [];
+    const solapa = (a, b, lo, hi) => a <= hi + e && b >= lo - e;
+    const medio = (a, b, lo, hi) => (Math.max(a, lo) + Math.min(b, hi)) / 2;
+    let izq = null, der = null, arr = null, aba = null;
+    for (const s of v) {
+      if (!solapa(s.a, s.b, c.y0, c.y1)) continue;
+      if (s.x <= c.x0 + e && (!izq || s.x > izq.x)) izq = s;
+      if (s.x >= c.x1 - e && (!der || s.x < der.x)) der = s;
+    }
+    for (const s of h) {
+      if (!solapa(s.a, s.b, c.x0, c.x1)) continue;
+      if (s.y <= c.y0 + e && (!arr || s.y > arr.y)) arr = s;
+      if (s.y >= c.y1 - e && (!aba || s.y < aba.y)) aba = s;
+    }
+    if (izq) out.push({ eje: 'h', a: izq.x, b: c.x0, en: medio(izq.a, izq.b, c.y0, c.y1), pag: izq.pag });
+    if (der) out.push({ eje: 'h', a: c.x1, b: der.x, en: medio(der.a, der.b, c.y0, c.y1), pag: der.pag });
+    if (arr) out.push({ eje: 'v', a: arr.y, b: c.y0, en: medio(arr.a, arr.b, c.x0, c.x1), pag: arr.pag });
+    if (aba) out.push({ eje: 'v', a: c.y1, b: aba.y, en: medio(aba.a, aba.b, c.x0, c.x1), pag: aba.pag });
+    return out;
+  },
+  // Contornos de las cajas sin borde, lo elegido con sus asas, lo que se está creando, las divisiones,
+  // las guías de los puntos singulares y las distancias a lo que hay alrededor
   overlay(ctx) {
     if (this.modo !== 'diseno') return;
     const px = 1 / Vista.escala, mm = v => `${(Math.round(v * 10) / 10).toString().replace('.', ',')} mm`;
+    const azul = '#2f6fd0';
     ctx.save();
     ctx.lineWidth = px;
     ctx.setLineDash([4 * px, 3 * px]);
     ctx.strokeStyle = 'rgba(47, 111, 208, .35)';
     for (const el of this.diseno.elementos) if (el.tipo === 'texto' || (el.tipo === 'dato' && !el.borde)) ctx.strokeRect(el.x, el.y, el.w, el.h);
     ctx.setLineDash([]);
+    // Divisiones: una marquita en cada una (no se imprimen)
+    ctx.strokeStyle = 'rgba(214, 51, 108, .85)';
+    ctx.lineWidth = 1.2 * px;
+    for (const el of this.diseno.elementos) {
+      const d = this.divisiones(el);
+      if (!d.length) continue;
+      for (const q of d) {
+        let ux, uy;
+        if (el.tipo === 'linea') { const L = Math.hypot(el.x2 - el.x1, el.y2 - el.y1) || 1; ux = -(el.y2 - el.y1) / L; uy = (el.x2 - el.x1) / L; }
+        else { const L = Math.hypot(q.x - el.cx, q.y - el.cy) || 1; ux = (q.x - el.cx) / L; uy = (q.y - el.cy) / L; }
+        ctx.beginPath(); ctx.moveTo(q.x - ux * 4 * px, q.y - uy * 4 * px); ctx.lineTo(q.x + ux * 4 * px, q.y + uy * 4 * px); ctx.stroke();
+      }
+    }
     const el = this.elegido();
     if (el) {
-      ctx.strokeStyle = '#2f6fd0';
+      ctx.strokeStyle = azul;
       ctx.lineWidth = 1.5 * px;
-      if (el.tipo === 'linea') { ctx.beginPath(); ctx.moveTo(el.x1, el.y1); ctx.lineTo(el.x2, el.y2); ctx.stroke(); }
-      else ctx.strokeRect(el.x, el.y, el.w, el.h);
+      this.contorno(ctx, el);
+      ctx.stroke();
+      if (el.tipo === 'circulo') { ctx.beginPath(); ctx.arc(el.cx, el.cy, 2 * px, 0, Geom.DOS_PI); ctx.fillStyle = azul; ctx.fill(); }
       const r = (Entrada.lapizDigitalActivo || matchMedia('(pointer: coarse)').matches ? 7 : 4.5) * px;
       for (const a of this.asas(el)) {
+        if (a.k === 'giro') {
+          const c = this.enRect(el, .5, 0);
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(a.x, a.y); ctx.stroke();
+          ctx.beginPath(); ctx.arc(a.x, a.y, r * 1.1, 0, Geom.DOS_PI); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+          continue;
+        }
         ctx.beginPath(); ctx.rect(a.x - r, a.y - r, 2 * r, 2 * r);
         ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
       }
     }
     if (this.selRef) Dibujo.resaltar(ctx, this.selRef, 'rgba(47, 111, 208, .75)');
     const op = this.op;
-    if (op && op.tipo === 'crear' && (this.sub === 'rect' || this.sub === 'linea')) {
-      ctx.strokeStyle = '#2f6fd0';
+    // Lo que se está creando
+    if (op && (op.tipo === 'crear' || op.tipo === 'arco2')) {
+      ctx.strokeStyle = azul;
       ctx.lineWidth = 1.5 * px;
       ctx.setLineDash([5 * px, 3 * px]);
       ctx.beginPath();
-      if (this.sub === 'rect') ctx.rect(Math.min(op.x0, op.x1), Math.min(op.y0, op.y1), Math.abs(op.x1 - op.x0), Math.abs(op.y1 - op.y0));
-      else { ctx.moveTo(op.x0, op.y0); ctx.lineTo(op.x1, op.y1); }
+      let t = null, tx = op.x1, ty = op.y1;
+      if (op.tipo === 'arco2') {
+        const b = op.bAjustado, fin = op.a0 + b;
+        ctx.arc(op.cx, op.cy, op.r, -op.a0 * this.rad, -fin * this.rad, b > 0);
+        ctx.stroke();
+        ctx.setLineDash([2 * px, 2 * px]);
+        const p0 = this.enCirculo({ cx: op.cx, cy: op.cy, r: op.r }, op.a0), p1 = this.enCirculo({ cx: op.cx, cy: op.cy, r: op.r }, fin);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(op.cx, op.cy); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        t = `${Math.round(Math.abs(b) * 10) / 10}°`.replace('.', ','); tx = p1.x; ty = p1.y;
+      } else if (this.sub === 'rect') {
+        ctx.rect(Math.min(op.x0, op.x1), Math.min(op.y0, op.y1), Math.abs(op.x1 - op.x0), Math.abs(op.y1 - op.y0));
+        t = `${mm(Math.abs(op.x1 - op.x0)).slice(0, -3)} × ${mm(Math.abs(op.y1 - op.y0))}`;
+      } else if (this.sub === 'linea') {
+        ctx.moveTo(op.x0, op.y0); ctx.lineTo(op.x1, op.y1);
+        t = mm(Math.hypot(op.x1 - op.x0, op.y1 - op.y0));
+      } else if (this.sub === 'circulo' || this.sub === 'arco') {
+        const r = Math.hypot(op.x1 - op.x0, op.y1 - op.y0);
+        if (this.sub === 'circulo') ctx.arc(op.x0, op.y0, r, 0, Geom.DOS_PI);
+        ctx.moveTo(op.x0, op.y0); ctx.lineTo(op.x1, op.y1);
+        t = `r = ${mm(r)}`;
+      }
       ctx.stroke();
       ctx.setLineDash([]);
-      const t = this.sub === 'linea' ? mm(Math.hypot(op.x1 - op.x0, op.y1 - op.y0)) : `${mm(Math.abs(op.x1 - op.x0)).slice(0, -3)} × ${mm(Math.abs(op.y1 - op.y0))}`;
-      this.rotulo(ctx, t, op.x1 + 4 * px, op.y1 + 4 * px, '#2f6fd0', 'izquierda');
+      if (t) this.rotulo(ctx, t, tx + 4 * px, ty + 4 * px, azul, 'izquierda');
     }
-    // Distancias a los bordes de la hoja
+    // Giro de un rectángulo: el ángulo junto al asa
+    if (op && op.tipo === 'asa' && op.k === 'giro' && op.movido) {
+      const a = this.asas(op.el).find(h => h.k === 'giro');
+      this.rotulo(ctx, `${op.el.rot || 0}°`, a.x + 10 * px, a.y - 10 * px, azul, 'izquierda');
+    }
+    // Distancias a lo más cercano en las cuatro direcciones (en gris si es el borde de la página)
     const c = this.cajaActiva();
     if (c) {
-      const W = Hoja.ancho, H = Hoja.alto, xm = (c.x0 + c.x1) / 2, ym = (c.y0 + c.y1) / 2, gris = 'rgba(60, 70, 90, .75)';
-      ctx.strokeStyle = gris; ctx.lineWidth = px; ctx.setLineDash([2 * px, 2 * px]);
-      ctx.beginPath();
-      ctx.moveTo(0, ym); ctx.lineTo(c.x0, ym); ctx.moveTo(c.x1, ym); ctx.lineTo(W, ym);
-      ctx.moveTo(xm, 0); ctx.lineTo(xm, c.y0); ctx.moveTo(xm, c.y1); ctx.lineTo(xm, H);
-      ctx.stroke(); ctx.setLineDash([]);
-      if (c.x0 > 0.05) this.rotulo(ctx, mm(c.x0), c.x0 / 2, ym, gris);
-      if (W - c.x1 > 0.05) this.rotulo(ctx, mm(W - c.x1), (c.x1 + W) / 2, ym, gris);
-      if (c.y0 > 0.05) this.rotulo(ctx, mm(c.y0), xm, c.y0 / 2, gris);
-      if (H - c.y1 > 0.05) this.rotulo(ctx, mm(H - c.y1), xm, (c.y1 + H) / 2, gris);
+      const excl = op && (op.el || (op.ref && op.ref.obj));
+      for (const d of this.distanciasVecinos(c, excl)) {
+        const largo = d.b - d.a;
+        if (largo < 0.05) continue;
+        const color = d.pag ? 'rgba(60, 70, 90, .75)' : '#0b7a75';
+        ctx.strokeStyle = color; ctx.lineWidth = px; ctx.setLineDash(d.pag ? [2 * px, 2 * px] : []);
+        ctx.beginPath();
+        if (d.eje === 'h') { ctx.moveTo(d.a, d.en); ctx.lineTo(d.b, d.en); } else { ctx.moveTo(d.en, d.a); ctx.lineTo(d.en, d.b); }
+        ctx.stroke(); ctx.setLineDash([]);
+        if (!d.pag) {
+          // Topes en los extremos de la cota
+          const t = 3 * px;
+          ctx.beginPath();
+          if (d.eje === 'h') { ctx.moveTo(d.a, d.en - t); ctx.lineTo(d.a, d.en + t); ctx.moveTo(d.b, d.en - t); ctx.lineTo(d.b, d.en + t); }
+          else { ctx.moveTo(d.en - t, d.a); ctx.lineTo(d.en + t, d.a); ctx.moveTo(d.en - t, d.b); ctx.lineTo(d.en + t, d.b); }
+          ctx.stroke();
+        }
+        const m = (d.a + d.b) / 2;
+        this.rotulo(ctx, mm(largo), d.eje === 'h' ? m : d.en, d.eje === 'h' ? d.en : m, color);
+      }
     }
     // Guías de los puntos singulares, con la distancia hasta ellos
     const rosa = '#d6336c';
@@ -7386,6 +7679,18 @@ const Hojas = {
       if (d > 0.05) this.rotulo(ctx, mm(d), g.tipo === 'v' ? g.x : (g.x0 + g.x1) / 2, g.tipo === 'v' ? (g.y0 + g.y1) / 2 : g.y, rosa);
     }
     ctx.restore();
+  },
+  // Camino del contorno de un elemento (sin trazarlo)
+  contorno(ctx, el) {
+    ctx.beginPath();
+    if (el.tipo === 'linea') { ctx.moveTo(el.x1, el.y1); ctx.lineTo(el.x2, el.y2); return; }
+    if (el.tipo === 'circulo') {
+      if (this.esArco(el)) ctx.arc(el.cx, el.cy, el.r, -el.a0 * this.rad, -el.a1 * this.rad, true);
+      else ctx.arc(el.cx, el.cy, el.r, 0, Geom.DOS_PI);
+      return;
+    }
+    const e = this.esquinas(el);
+    ctx.moveTo(e[0].x, e[0].y); for (let i = 1; i < 4; i++) ctx.lineTo(e[i].x, e[i].y); ctx.closePath();
   },
   // Rótulo con fondo blanco (tamaño fijo en pantalla)
   rotulo(ctx, t, x, y, color, alinear = 'centro') {
@@ -7440,13 +7745,19 @@ const Hojas = {
     this.cambiado();
     UI.mensaje('Elemento borrado. Si te has equivocado, pulsa deshacer.');
   },
+  // Mueve un elemento (dx, dy) mm
+  desplazarEl(el, dx, dy) {
+    if (el.tipo === 'linea') { el.x1 += dx; el.x2 += dx; el.y1 += dy; el.y2 += dy; }
+    else if (el.tipo === 'circulo') { el.cx += dx; el.cy += dy; }
+    else { el.x += dx; el.y += dy; }
+  },
   duplicar() {
     const el = this.elegido();
     if (!el) return;
     Historial.registrar();
     const c = JSON.parse(JSON.stringify(el));
     c.id = this.diseno.elementos.reduce((m, e) => Math.max(m, e.id), 0) + 1;
-    if (c.tipo === 'linea') { c.y1 += 5; c.y2 += 5; c.x1 += 5; c.x2 += 5; } else { c.x += 5; c.y += 5; }
+    this.desplazarEl(c, 5, 5);
     this.diseno.elementos.push(c);
     this.sel = c.id;
     this.cambiado();
@@ -7481,8 +7792,7 @@ const Hojas = {
     if (d) {
       const k = e.shiftKey ? 5 : 0.5;
       Historial.registrar();
-      if (el.tipo === 'linea') { el.x1 += d[0] * k; el.x2 += d[0] * k; el.y1 += d[1] * k; el.y2 += d[1] * k; }
-      else { el.x += d[0] * k; el.y += d[1] * k; }
+      this.desplazarEl(el, d[0] * k, d[1] * k);
       this.cambiado();
       return true;
     }
@@ -7555,7 +7865,7 @@ const Hojas = {
     const fila = crear('div', 'bh-fila');
     fila.setAttribute('role', 'toolbar');
     fila.setAttribute('aria-label', 'Elementos de la hoja');
-    for (const [id, icono, nombre] of [['sel', 'seleccionar', 'Seleccionar y mover'], ['rect', 'rectangulo', 'Rectángulo'], ['linea', 'linea', 'Línea'], ['texto', 'texto', 'Texto'], ['dato', 'dato', 'Casilla de datos']]) {
+    for (const [id, icono, nombre] of [['sel', 'seleccionar', 'Seleccionar y mover'], ['rect', 'rectangulo', 'Rectángulo'], ['linea', 'linea', 'Línea'], ['circulo', 'circulo', 'Circunferencia'], ['arco', 'arcoHoja', 'Arco'], ['texto', 'texto', 'Texto'], ['dato', 'dato', 'Casilla de datos']]) {
       const x = UI.crearBoton({ nombre, icono, conmutable: true, alPulsar: () => this.elegirSub(id) });
       x.dataset.sub = id;
       fila.append(x);
@@ -7568,7 +7878,10 @@ const Hojas = {
     const iman = UI.crearBoton({ nombre: 'Imán: pegar a bordes, centros, vértices y puntos medios', icono: 'iman', conmutable: true,
       alPulsar: () => { this.iman = !this.iman; iman.setAttribute('aria-pressed', this.iman); UI.mensaje(this.iman ? 'Imán activado: los elementos se pegan a los puntos singulares y se ven sus distancias.' : 'Imán desactivado: los elementos se mueven de medio en medio milímetro.'); } });
     iman.setAttribute('aria-pressed', this.iman);
-    fila.append(campo, crear('span', 'bh-sep'), iman, crear('span', 'bh-sep'));
+    const orto = UI.crearBoton({ nombre: 'Ortogonalidad obligatoria: líneas y movimientos solo en horizontal o vertical', icono: 'orto', conmutable: true,
+      alPulsar: () => { this.orto = !this.orto; orto.setAttribute('aria-pressed', this.orto); UI.mensaje(this.orto ? 'Ortogonalidad obligatoria: las líneas y los movimientos van solo en horizontal o en vertical, y los giros y los arcos de 15 en 15°.' : 'Ortogonalidad libre.'); } });
+    orto.setAttribute('aria-pressed', this.orto);
+    fila.append(campo, crear('span', 'bh-sep'), iman, orto, crear('span', 'bh-sep'));
     const hoja = crear('select', 'bh-select');
     hoja.setAttribute('aria-label', 'Tamaño y orientación de la hoja');
     for (const [v, t] of this.HOJAS) { const o = crear('option', null, t); o.value = v; hoja.append(o); }
@@ -7618,10 +7931,44 @@ const Hojas = {
     };
     const boton = (texto, accion, clase) => { const x = crear('button', 'te-boton' + (clase ? ' ' + clase : ''), texto); x.type = 'button'; x.addEventListener('click', accion); p.append(x); };
     const mm = v => `${String(v).replace('.', ',')} mm`;
-    if (el.tipo === 'rect' || el.tipo === 'linea') {
+    // Campo numérico (acepta coma decimal); se aplica al salir del campo o con Intro
+    const numero = (nombre, valor, unidad, min, max, alCambiar) => {
+      const l = crear('label', 'bh-prop'), i = crear('input', 'bh-num');
+      i.type = 'text'; i.inputMode = 'decimal'; i.value = String(Math.round(valor * 10) / 10).replace('.', ',');
+      l.append(crear('span', null, nombre), i, crear('span', null, unidad));
+      const aplicar = () => {
+        const v = Number(i.value.replace(',', '.'));
+        if (!Number.isFinite(v)) { i.value = String(Math.round(valor * 10) / 10).replace('.', ','); return; }
+        const w = Geom.clamp(v, min, max);
+        if (Math.abs(w - valor) > 1e-9) alCambiar(w);
+      };
+      i.addEventListener('change', aplicar);
+      i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); } });
+      p.append(l);
+    };
+    const partes = [[1, 'Sin dividir'], ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map(n => [n, `${n} partes`])];
+    if (el.tipo === 'rect' || el.tipo === 'linea' || el.tipo === 'circulo') {
       select('Grosor', this.GROSORES.map(g => [g, mm(g)]), el.g, v => this.cambiar({ g: Number(v) }));
       select('Trazo', [['no', 'Continuo'], ['si', 'Discontinuo']], el.discontinua ? 'si' : 'no', v => this.cambiar({ discontinua: v === 'si' || undefined }));
-      if (el.tipo === 'rect') select('Fondo', [['no', 'Sin fondo'], ['si', 'Gris']], el.relleno ? 'si' : 'no', v => this.cambiar({ relleno: v === 'si' || undefined }));
+      if (el.tipo === 'rect') {
+        select('Fondo', [['no', 'Sin fondo'], ['si', 'Gris']], el.relleno ? 'si' : 'no', v => this.cambiar({ relleno: v === 'si' || undefined }));
+        numero('Giro', el.rot || 0, '°', -180, 180, v => this.cambiar({ rot: Math.round(v * 10) / 10 || undefined }));
+      }
+      if (el.tipo === 'linea') {
+        select('Dividir en', partes, el.div || 1, v => this.cambiar({ div: Number(v) > 1 ? Number(v) : undefined }));
+      }
+      if (el.tipo === 'circulo') {
+        const arco = this.esArco(el);
+        numero('Radio', el.r, 'mm', 0.5, 1000, v => this.cambiar({ r: v }));
+        select('Forma', [['c', 'Circunferencia'], ['a', 'Arco']], arco ? 'a' : 'c',
+          v => this.cambiar(v === 'a' ? { a0: 0, a1: 180 } : { a0: undefined, a1: undefined }));
+        if (arco) {
+          const norm = g => ((g % 360) + 360) % 360;
+          numero('Desde', el.a0, '°', -360, 360, v => this.cambiar({ a0: norm(v) }));
+          numero('Hasta', el.a1, '°', -360, 360, v => this.cambiar({ a1: norm(v) }));
+        } else select('Fondo', [['no', 'Sin fondo'], ['si', 'Gris']], el.relleno ? 'si' : 'no', v => this.cambiar({ relleno: v === 'si' || undefined }));
+        select('Dividir en', partes, el.div || 1, v => this.cambiar({ div: Number(v) > 1 ? Number(v) : undefined }));
+      }
     } else if (el.tipo === 'texto') {
       boton('Escribir…', () => this.editarTexto(el), 'principal');
       select('Tamaño', this.TAMANOS, el.tam, v => this.cambiar({ tam: Number(v) }));

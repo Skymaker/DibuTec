@@ -5,7 +5,10 @@ Láminas que diseña el profesor en DibuTec y que el alumno resuelve con los ins
 ## Cómo se usan
 
 - **Diseñar:** botón «Hojas de práctica» › «Diseñar una hoja nueva». La barra de arriba añade
-  rectángulos, líneas, textos y casillas de datos, y elige el tamaño y la orientación de la hoja.
+  rectángulos, líneas, circunferencias, arcos, textos y casillas de datos, y elige el tamaño y la orientación
+  de la hoja. El imán pega lo que se mueve a los puntos singulares (bordes y centro de la página, vértices,
+  centros, puntos medios, cuadrantes y divisiones) y se ven las distancias a lo que hay alrededor. Con la
+  ortogonalidad obligatoria, las líneas y los movimientos van solo en horizontal o en vertical.
   Lo que se dibuja con el portaminas y los instrumentos queda como **referencia** (no se puede
   borrar al resolver y atrae al imán). «Guardar» descarga el archivo `.json` de la hoja.
 - **Resolver:** «Abrir una hoja de práctica» (o arrastrar el archivo sobre DibuTec). Las casillas de
@@ -35,8 +38,9 @@ Medidas en milímetros, desde la esquina de arriba a la izquierda de la hoja.
 
 | tipo | campos |
 |---|---|
-| `rect` | `x`, `y`, `w`, `h`, `g` (grosor: 0.25, 0.35, 0.5, 0.7 o 1), `discontinua`, `relleno` (gris) |
-| `linea` | `x1`, `y1`, `x2`, `y2`, `g`, `discontinua` |
+| `rect` | `x`, `y`, `w`, `h`, `g` (grosor: 0.25, 0.35, 0.5, 0.7 o 1), `discontinua`, `relleno` (gris), `rot` (giro en grados alrededor del centro, en sentido contrario a las agujas del reloj) |
+| `linea` | `x1`, `y1`, `x2`, `y2`, `g`, `discontinua`, `div` (partes iguales: sus divisiones son puntos singulares, no se imprimen) |
+| `circulo` | `cx`, `cy`, `r`, `g`, `discontinua`, `relleno`, `div`; con `a0` y `a1` (grados, en sentido contrario a las agujas del reloj desde la derecha) es un arco de `a0` a `a1` |
 | `texto` | `x`, `y`, `w`, `h`, `texto` (admite `\n`), `tam` (3, 4, 5.5 u 8 mm), `negrita`, `alinear` (`izquierda`, `centro`, `derecha`) |
 | `dato` | `x`, `y`, `w`, `h`, `campo`, `etiqueta` (opcional, cambia el nombre que se ve), `borde` (por defecto `true`) |
 
