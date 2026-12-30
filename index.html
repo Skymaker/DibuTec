@@ -169,6 +169,8 @@
   @media (max-width: 600px) { .panel { width: 100%; } }
   .panel-cuerpo p { margin: 6px 0; line-height: 1.45; font-size: 15px; }
   .panel-cuerpo .nota-final { font-size: 13px; color: var(--texto-suave); margin-top: 18px; }
+  .version-app { text-align: center; }
+  .version-app a { color: var(--activo); }
   .btn-texto.primero { margin-top: 10px; }
   .btn-texto + .btn-texto { margin-top: 10px; }
   .ayuda-bloque { display: flex; gap: 12px; margin: 14px 0; align-items: flex-start; }
@@ -601,6 +603,8 @@
 'use strict';
 
 // Familia de letra de la página, para escribir en los lienzos (leerla del estilo en cada repintado es caro)
+// Versión de la aplicación (historia de cambios en CHANGELOG.md)
+const VERSION = '1.25.0';
 const fuenteDoc = () => fuenteDoc.v || (fuenteDoc.v = getComputedStyle(document.body).fontFamily);
 
 /* =====================================================================
@@ -5162,6 +5166,7 @@ const Panel = {
     rest.innerHTML = Iconos.deshacer + '<span>Restaurar valores por defecto</span>';
     rest.addEventListener('click', () => { Config.restaurar(); UI.aviso('Configuración restaurada'); });
     c.appendChild(rest);
+    c.appendChild(versionApp());
 
     this.actualizar();
   },
@@ -5526,7 +5531,7 @@ const Archivo = {
   guardar() {
     const papel = {};
     for (const k of this.clavesPapel) papel[k] = Config.get(k);
-    const datos = { app: 'DibuTec', version: 1, guardado: new Date().toISOString(), papel, dibujo: JSON.parse(Escena.datos()) };
+    const datos = { app: 'DibuTec', version: 1, versionApp: VERSION, guardado: new Date().toISOString(), papel, dibujo: JSON.parse(Escena.datos()) };
     this.descargar(new Blob([JSON.stringify(datos)], { type: 'application/json' }), this.nombreBase() + '.json');
     UI.aviso('Dibujo guardado en un archivo.');
   },
@@ -5659,6 +5664,7 @@ const Ayuda = {
         <tr><td><kbd>0</kbd> Ver la hoja entera</td><td><kbd>?</kbd> Esta ayuda</td></tr>
       </table></div>`,
     ].join('');
+    document.getElementById('ayuda-cuerpo').appendChild(versionApp());
   },
 };
 
@@ -6715,7 +6721,7 @@ const Hojas = {
     const d = this.diseno;
     const refs = this.modo === 'diseno' ? this.referenciasActuales() : d.referencias;
     const papel = this.modo === 'diseno' ? this.papelActual() : d.papel;
-    return { formato: 'dibutec-hoja', version: 1, titulo: d.titulo, hoja: papel.hoja, papel,
+    return { formato: 'dibutec-hoja', version: 1, versionApp: VERSION, titulo: d.titulo, hoja: papel.hoja, papel,
       elementos: d.elementos.map(e => { const c = Object.assign({}, e); delete c.id; return c; }), referencias: refs };
   },
   guardarArchivo() {
@@ -6852,7 +6858,7 @@ const Hojas = {
     obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
     obj(4, [`<< /Length ${contenido.length} >>\nstream\n`, contenido, '\nendstream']);
     obj(5, [`<< /Type /XObject /Subtype /Image /Width ${lienzo.width} /Height ${lienzo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream']);
-    obj(6, `<< /Title ${hex(this.def ? this.def.titulo : 'DibuTec')} /Producer (DibuTec) /CreationDate (${fecha}) >>`);
+    obj(6, `<< /Title ${hex(this.def ? this.def.titulo : 'DibuTec')} /Producer (DibuTec ${VERSION}) /CreationDate (${fecha}) >>`);
     const xref = largo;
     let tabla = 'xref\n0 7\n0000000000 65535 f \n';
     for (let n = 1; n <= 6; n++) tabla += `${String(offs[n]).padStart(10, '0')} 00000 n \n`;
@@ -7500,6 +7506,14 @@ const Hojas = {
     }).catch(() => {});
   },
 };
+
+// Línea con la versión y el enlace a las novedades (al pie de la configuración y de la ayuda)
+function versionApp() {
+  const p = document.createElement('p');
+  p.className = 'nota-final version-app';
+  p.innerHTML = `DibuTec ${VERSION} · <a href="https://github.com/Skymaker/DibuTec/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a>`;
+  return p;
+}
 
 function aplicarConfig(clave) {
   const todo = clave === '*';

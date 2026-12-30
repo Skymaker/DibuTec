@@ -5,6 +5,8 @@ en tablet, con portaminas, regla, escuadra, cartabón, compás y transportador.
 
 Pruébalo: https://skymaker.github.io/DibuTec/
 
+Versión actual: **1.25.0**. Las novedades de cada versión están en [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Cómo abrirlo
 
 - **Con doble clic** en `index.html`: funciona todo menos la lista de
