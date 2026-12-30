@@ -21,8 +21,10 @@ En cada commit que cambie la aplicación:
    Mejorado) y quitar de «Sin publicar» lo que se haya hecho.
 3. Actualizar la línea «Versión actual» de `README.md`.
 4. Poner la versión en el mensaje del commit (por ejemplo «1.25.1: …»).
-5. Crear la etiqueta anotada `vX.Y.Z` en ese commit y subirla. Si la sesión no puede subir
-   etiquetas, decírselo al usuario con la versión y el commit, para que la cree él.
+5. Subir a `main`. La etiqueta anotada `vX.Y.Z` y la publicación (Release) con las notas del
+   CHANGELOG las crea sola la Action `.github/workflows/etiqueta-version.yml` en el commit donde
+   cambió `VERSION` (las sesiones en la nube no pueden subir etiquetas). Comprobar después que existe:
+   `git ls-remote --tags origin`. Si falló, revisar la ejecución en la pestaña Actions o avisar al usuario.
 6. Decirle al usuario la versión nueva al terminar.
 
 Si varios cambios van en el mismo encargo, se agrupan en una sola versión.

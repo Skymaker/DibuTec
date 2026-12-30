@@ -1,0 +1,56 @@
+# Crea la etiqueta vX.Y.Z y la publicación (Release) de cada versión nueva de DibuTec.
+# La versión se lee de «const VERSION = '…'» en index.html; las notas, de su apartado en CHANGELOG.md.
+# Si la etiqueta ya existe no hace nada, así que se puede lanzar las veces que haga falta.
+name: Etiqueta de versión
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html, CHANGELOG.md, .github/workflows/etiqueta-version.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etiqueta-version
+  cancel-in-progress: false
+
+jobs:
+  etiquetar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Leer la versión de index.html
+        id: v
+        run: |
+          v=$(grep -oP "const VERSION = '\K[0-9]+\.[0-9]+\.[0-9]+(?=')" index.html | head -1)
+          if [ -z "$v" ]; then echo "::error::No se encuentra const VERSION en index.html"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Versión: $v"
+
+      - name: Crear la etiqueta y la publicación
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          tag="v$V"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "La etiqueta $tag ya existe: no hay nada que hacer."
+            exit 0
+          fi
+          # Commit en el que index.html pasó a tener esta versión (si no se encuentra, el último)
+          sha=$(git log --reverse --format=%H -S"const VERSION = '$V'" -- index.html | head -1)
+          sha=${sha:-$GITHUB_SHA}
+          # Notas: el apartado de esta versión en CHANGELOG.md
+          awk -v v="$V" 'index($0, "## [" v "]") == 1 { p = 1; next } p && /^## \[/ { exit } p' CHANGELOG.md > notas.md
+          [ -s notas.md ] || echo "Novedades en CHANGELOG.md." > notas.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" "$sha" -m "DibuTec $V"
+          git push origin "refs/tags/$tag"
+          gh release create "$tag" --title "DibuTec $V" --notes-file notas.md --verify-tag
+          echo "Creada $tag en $sha"
