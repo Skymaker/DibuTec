@@ -15,6 +15,21 @@ Los cambios que solo tocan el README o el plan no cambian la versión.
 
 - Pendiente (plan, fase 19): que el alumno pueda guardar en un archivo una hoja de práctica a medias.
 
+## [1.28.0] – 2026-12-30
+
+### Añadido
+- Hojas de práctica: **notación de dibujo técnico en los textos**. Botones «Segmento» (barra encima de las
+  letras elegidas: A̅B̅), «Ángulo» (símbolo sobre la letra del vértice: Â) y «°». Se guardan con marcas de
+  Unicode, que se ven igual al escribir, y DibuTec traza la barra y el símbolo en la hoja y en el PDF.
+
+### Cambiado
+- Las herramientas para diseñar hojas de práctica están en una **paleta azul al lado de la barra de
+  herramientas** (abajo, encima de la barra, en vertical); la ventana de arriba queda más pequeña.
+
+### Corregido
+- Al salir del diseño de una hoja de práctica (o de probarla) ya no se queda en la hoja normal lo del
+  diseño: vuelve el dibujo que había antes, con su deshacer.
+
 ## [1.27.0] – 2026-12-30
 
 ### Añadido

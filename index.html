@@ -46,10 +46,19 @@
 
   #app {
     display: grid; height: 100%; height: 100dvh;
-    grid-template-columns: auto minmax(0, 1fr);   /* un mensaje largo no puede ensanchar la columna */
+    grid-template-columns: auto auto minmax(0, 1fr);   /* un mensaje largo no puede ensanchar la columna */
     grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas: "barra lienzo" "barra estado";
+    grid-template-areas: "barra paleta lienzo" "barra paleta estado";
   }
+  /* Paleta de las hojas de práctica: al lado de la barra, solo al diseñar */
+  #paleta-hoja {
+    grid-area: paleta;
+    display: flex; flex-direction: column; gap: var(--gap);
+    padding: 8px 6px; background: #eef3fb; border-right: 1px solid var(--borde);
+    overflow-y: auto; overflow-x: hidden; scrollbar-width: none; z-index: 2;
+  }
+  #paleta-hoja[hidden] { display: none; }
+  #paleta-hoja::-webkit-scrollbar { display: none; }
 
   /* ---------- Barra de herramientas ---------- */
   #barra {
@@ -125,9 +134,10 @@
   @media (orientation: portrait) {
     #app {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) auto auto;
-      grid-template-areas: "lienzo" "estado" "barra";
+      grid-template-rows: minmax(0, 1fr) auto auto auto;
+      grid-template-areas: "lienzo" "estado" "paleta" "barra";
     }
+    #paleta-hoja { flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: none; border-top: 1px solid var(--borde); padding: 6px 8px; }
     #barra {
       flex-direction: row; overflow-x: auto; overflow-y: hidden;
       border-right: none; border-top: 1px solid var(--borde);
@@ -304,6 +314,11 @@
     min-height: 36px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 10px; background: #fff;
     font: inherit; font-size: 14px; color: var(--texto); max-width: 190px;
   }
+  .caja-flotante .cn-fila.cn-notacion { justify-content: flex-start; flex-wrap: wrap; margin-top: 8px; }
+  .cn-notacion .te-boton { font-size: 14px; }
+  .nt-seg { text-decoration: overline; text-decoration-thickness: 1.5px; font-weight: 600; }
+  .nt-ang { position: relative; display: inline-block; font-weight: 600; }
+  .nt-ang::before { content: ''; position: absolute; left: 50%; top: -1px; width: 6px; height: 6px; border-left: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: translate(-50%, -30%) rotate(45deg); }
   .bh-num {
     width: 64px; min-height: 36px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 10px; background: #fff;
     font: inherit; font-size: 16px; color: var(--texto); text-align: right;
@@ -534,6 +549,7 @@
 <body>
 <div id="app">
   <nav id="barra" aria-label="Herramientas"></nav>
+  <nav id="paleta-hoja" aria-label="Herramientas de la hoja de práctica" hidden></nav>
   <main id="lienzo" aria-label="Hoja de dibujo">
     <canvas id="capa-papel"></canvas>
     <canvas id="capa-dibujo"></canvas>
@@ -608,7 +624,7 @@
 
 // Familia de letra de la página, para escribir en los lienzos (leerla del estilo en cada repintado es caro)
 // Versión de la aplicación (historia de cambios en CHANGELOG.md)
-const VERSION = '1.27.0';
+const VERSION = '1.28.0';
 const fuenteDoc = () => fuenteDoc.v || (fuenteDoc.v = getComputedStyle(document.body).fontFamily);
 
 /* =====================================================================
@@ -5668,7 +5684,7 @@ const Ayuda = {
       b('compas', 'Compás', 'Lleva la punta seca a un punto. Arrastra la mina para abrirlo: se pega a los puntos y a las marcas de la regla. Para radios muy pequeños (menos de 12 mm), las partes negras de las patas giran hacia dentro en su tornillo, hasta 5 mm. Para afinar la abertura, gira la rueda del tornillo de ajuste: arrástrala hacia la cabeza para abrir y hacia las puntas para cerrar, o usa encima la rueda del ratón. Gira el asa de arriba para trazar: el compás se pone de pie mientras gira y, al soltarlo, se tumba con la mina levantada. El botón rojo junto al asa apoya o levanta la mina: levantada, el compás gira sin pintar, así puedes llevar la mina hasta donde quieras empezar y apoyarla allí. Puedes cambiarlo a mitad del giro (con otro dedo, con la tecla L o manteniendo Alt). En Configuración › Instrumentos puedes verlo en 3D.'),
       b('transportador', 'Transportador', 'Pon el centro en el vértice del ángulo, gíralo hasta que la base pase por la recta y toca el borde con el portaminas para marcar los grados.'),
       b('deshacer', 'Deshacer', 'Deshace puntos, líneas y también los movimientos de los instrumentos.'),
-      b('hojas', 'Hojas de práctica', 'Desde su botón se diseñan, se resuelven y se entregan. <b>Diseñar:</b> la barra de arriba añade rectángulos, líneas, circunferencias, arcos (primero arrastra del centro al principio y luego alrededor hasta el final), textos y casillas de datos (nombre, curso, clase, colegio, fecha, calificación, logotipo…), y elige el tamaño y la orientación de la hoja; con «Seleccionar» se eligen tocándolos (también las referencias), se mueven, se cambian de tamaño por sus asas, los rectángulos se giran con su asa redonda (de grado en grado, o en el campo «Giro») y se borran (o con la tecla Supr); las líneas y los círculos se pueden «Dividir en» partes iguales, cuyas divisiones son puntos singulares que atraen pero no se imprimen; arrastrar en un sitio vacío mueve la hoja, y con dos dedos se mueve o, abriéndolos y cerrándolos, se acerca. Con el <b>imán</b> lo que mueves se pega a los bordes y el centro de la página, a los vértices, centros y puntos medios de los rectángulos y a los extremos y puntos medios de las líneas; se ven las guías y las distancias en milímetros hasta los elementos de alrededor y los bordes de la hoja. Con la <b>ortogonalidad obligatoria</b>, las líneas y los movimientos van solo en horizontal o en vertical, y los giros y los arcos de 15 en 15°. Lo que dibujes con el portaminas y los instrumentos queda como referencia para el alumno, y también se pega a esos puntos. «Guardar» crea el archivo de la hoja y «Probar» la resuelve como un alumno. <b>Resolver:</b> abre el archivo, toca las casillas para escribir tus datos y dibuja con los instrumentos; las referencias no se pueden borrar. <b>Entregar</b> crea un PDF de la hoja y abre el menú de compartir del dispositivo (si no puede, lo descarga).'),
+      b('hojas', 'Hojas de práctica', 'Desde su botón se diseñan, se resuelven y se entregan. <b>Diseñar:</b> la paleta azul, al lado de la barra de herramientas, añade rectángulos, líneas, circunferencias, arcos (primero arrastra del centro al principio y luego alrededor hasta el final), textos (con los botones <b>Segmento</b>, que pone la barra encima de las letras elegidas, como A̅B̅; <b>Ángulo</b>, que pone el símbolo sobre la letra del vértice, como Â; y <b>°</b>) y casillas de datos (nombre, curso, clase, colegio, fecha, calificación, logotipo…), y elige el tamaño y la orientación de la hoja; con «Seleccionar» se eligen tocándolos (también las referencias), se mueven, se cambian de tamaño por sus asas, los rectángulos se giran con su asa redonda (de grado en grado, o en el campo «Giro») y se borran (o con la tecla Supr); las líneas y los círculos se pueden «Dividir en» partes iguales, cuyas divisiones son puntos singulares que atraen pero no se imprimen; arrastrar en un sitio vacío mueve la hoja, y con dos dedos se mueve o, abriéndolos y cerrándolos, se acerca. Con el <b>imán</b> lo que mueves se pega a los bordes y el centro de la página, a los vértices, centros y puntos medios de los rectángulos y a los extremos y puntos medios de las líneas; se ven las guías y las distancias en milímetros hasta los elementos de alrededor y los bordes de la hoja. Con la <b>ortogonalidad obligatoria</b>, las líneas y los movimientos van solo en horizontal o en vertical, y los giros y los arcos de 15 en 15°. Lo que dibujes con el portaminas y los instrumentos queda como referencia para el alumno, y también se pega a esos puntos. «Guardar» crea el archivo de la hoja y «Probar» la resuelve como un alumno. Al salir del diseño, vuelve el dibujo que tenías antes en la hoja normal (con su deshacer). <b>Resolver:</b> abre el archivo, toca las casillas para escribir tus datos y dibuja con los instrumentos; las referencias no se pueden borrar. <b>Entregar</b> crea un PDF de la hoja y abre el menú de compartir del dispositivo (si no puede, lo descarga).'),
       b('guardar', 'Tu dibujo', 'Se guarda solo en este navegador. Desde el botón del disquete puedes empezar una hoja nueva (se guardan los instrumentos, que vuelven a su sitio ordenado, y el portaminas vuelve al primer color y grosor), guardarlo en un archivo, abrirlo o exportarlo como imagen.'),
       `<div class="solo-raton"><h3>Teclas</h3><table class="atajos">
         <tr><td><kbd>P</kbd> Portaminas</td><td><kbd>M</kbd> Mover la hoja</td></tr>
@@ -6549,6 +6565,84 @@ const Catalogo = {
    referencias dibujadas con los instrumentos) y el alumno las resuelve y las entrega en PDF
    (formato de archivo descrito en hojas/LEEME.md)
    ===================================================================== */
+/* =====================================================================
+   Notación de dibujo técnico en los textos: segmento AB con una barra encima (A̅B̅), ángulo en el
+   vértice A con el símbolo encima (Â) y el símbolo de grado. Se guarda con las marcas combinantes de
+   Unicode (U+0305 y U+0302), que se ven bien al escribir; al dibujar, la barra y el ángulo los traza DibuTec
+   ===================================================================== */
+const Notacion = {
+  SEG: '\u0305', ANG: '\u0302',
+  // Letras con sus marcas: [{ base, seg, ang, marcas }]
+  unidades(texto) {
+    const out = [];
+    for (const ch of String(texto)) {
+      if (/[\u0300-\u036f]/.test(ch) && out.length) {
+        const u = out[out.length - 1];
+        if (ch === this.SEG) u.seg = true; else if (ch === this.ANG) u.ang = true; else u.marcas += ch;
+      } else out.push({ base: ch, seg: false, ang: false, marcas: '' });
+    }
+    return out;
+  },
+  texto(us) { return us.map(u => u.base + u.marcas + (u.ang ? this.ANG : '') + (u.seg ? this.SEG : '')).join(''); },
+  // Pone o quita la marca a lo elegido (ini, fin en posiciones del texto). Sin nada elegido: el segmento, a las
+  // letras justo antes del cursor; el ángulo, a la letra de antes. Devuelve { texto, cursor }
+  aplicar(texto, ini, fin, tipo) {
+    // Posición en el texto → índice de unidad
+    const us = this.unidades(texto), lim = [];
+    let pos = 0;
+    for (const u of us) { lim.push(pos); pos += this.texto([u]).length; }
+    lim.push(pos);
+    const aUnidad = c => { let i = 0; while (i < us.length && lim[i + 1] <= c) i++; return i; };
+    let a = aUnidad(ini), b = ini === fin ? a : aUnidad(Math.max(ini, fin - 1)) + 1;
+    if (ini === fin) {
+      const letra = u => u && /[\p{L}\p{N}]/u.test(u.base);
+      if (tipo === 'ang') { if (!letra(us[a - 1])) return null; b = a; a = a - 1; }
+      else { b = a; while (letra(us[a - 1])) a--; if (a === b) return null; }
+    }
+    const trozo = us.slice(a, b).filter(u => /\S/.test(u.base));
+    if (!trozo.length) return null;
+    const k = tipo === 'ang' ? 'ang' : 'seg', quitar = trozo.every(u => u[k]);
+    for (const u of trozo) u[k] = !quitar;
+    const nuevo = this.texto(us);
+    return { texto: nuevo, cursor: this.texto(us.slice(0, b)).length };
+  },
+  sinMarcas(texto) { return this.unidades(texto).map(u => u.base + u.marcas).join(''); },
+  // Escribe una línea (textBaseline 'top') y traza la barra de los segmentos y el símbolo de los ángulos
+  dibujar(ctx, linea, x, w, y, alinear, tam) {
+    const us = this.unidades(linea), plano = us.map(u => u.base + u.marcas).join('');
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    const ancho = ctx.measureText(plano).width;
+    const x0 = alinear === 'centro' ? x + (w - ancho) / 2 : alinear === 'derecha' ? x + w - ancho : x;
+    ctx.fillText(plano, x0, y);
+    if (!us.some(u => u.seg || u.ang)) return;
+    const pre = [0];
+    let acum = '';
+    for (const u of us) { acum += u.base + u.marcas; pre.push(ctx.measureText(acum).width); }
+    const m = ctx.measureText('H'), arriba = Number.isFinite(m.actualBoundingBoxAscent) ? y - m.actualBoundingBoxAscent : y + 0.1 * tam;
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = Math.max(0.12, tam * 0.065);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash([]);
+    const yb = arriba - tam * 0.12;
+    for (let i = 0; i < us.length; i++) {
+      if (!us[i].seg) continue;
+      let j = i;
+      while (j + 1 < us.length && us[j + 1].seg) j++;
+      ctx.beginPath(); ctx.moveTo(x0 + pre[i] + tam * 0.03, yb); ctx.lineTo(x0 + pre[j + 1] - tam * 0.03, yb); ctx.stroke();
+      i = j;
+    }
+    for (let i = 0; i < us.length; i++) {
+      if (!us[i].ang) continue;
+      const cx = x0 + (pre[i] + pre[i + 1]) / 2, med = Math.min(tam * 0.26, (pre[i + 1] - pre[i]) * 0.42);
+      const base = (us[i].seg ? yb - tam * 0.06 : arriba - tam * 0.06), cima = base - tam * 0.24;
+      ctx.beginPath(); ctx.moveTo(cx - med, base); ctx.lineTo(cx, cima); ctx.lineTo(cx + med, base); ctx.stroke();
+    }
+    ctx.restore();
+  },
+};
+
 const Hojas = {
   modo: null,             // null | 'diseno' | 'resolver'
   diseno: null,           // hoja que se está diseñando: { titulo, elementos, referencias, papel }
@@ -6656,6 +6750,22 @@ const Hojas = {
   },
 
   // ---------- Papel ----------
+  // El dibujo de la hoja normal (y su deshacer) se aparta al diseñar o probar una hoja de práctica y vuelve al salir
+  guardarDibujo() {
+    if (this.dibujoPrevio) return;
+    this.dibujoPrevio = Escena.datos();
+    this.historialPrevio = { pasado: Historial.pasado, futuro: Historial.futuro };
+    Historial.pasado = []; Historial.futuro = [];
+    UI.actualizarHistorial();
+  },
+  restaurarDibujo() {
+    if (!this.dibujoPrevio) return;
+    try { Escena.cargarDatos(this.dibujoPrevio); } catch (_) { /* dañado: se queda como está */ }
+    const h = this.historialPrevio || { pasado: [], futuro: [] };
+    Historial.pasado = h.pasado; Historial.futuro = h.futuro;
+    this.dibujoPrevio = null; this.historialPrevio = null;
+    UI.actualizarHistorial();
+  },
   aplicarPapel(papel) {
     if (!this.configPrevia) {
       this.configPrevia = {};
@@ -6711,7 +6821,7 @@ const Hojas = {
     if (this.modo === 'resolver') this.cerrar();
     UI.cerrarPanel();
     Acciones.cancelarActual();
-    Historial.registrar();
+    this.guardarDibujo();
     this.aplicarPapel(this.diseno.papel);
     this.modo = 'diseno';
     this.probando = false;
@@ -6723,7 +6833,7 @@ const Hojas = {
     this.guardar();
     Vista.ajustar();
     Render.pedir('papel', 'dibujo', 'instrumentos');
-    UI.mensaje(`Diseñando «${this.diseno.titulo}». Añade elementos con la barra de arriba; lo que dibujes con los instrumentos queda como referencia.`);
+    UI.mensaje(`Diseñando «${this.diseno.titulo}». Añade elementos con la paleta azul; lo que dibujes con los instrumentos queda como referencia.`);
   },
   // Sale del modo (diseño o resolución). Lo dibujado se queda en la hoja
   terminar(aviso = true) {
@@ -6734,11 +6844,16 @@ const Hojas = {
   },
   cerrar() {
     if (this.modo === 'diseno') { this.diseno.referencias = this.referenciasActuales(); this.diseno.papel = this.papelActual(); }
+    const volver = this.modo === 'diseno' || this.probando;
     Acciones.cancelarActual();
+    this.op = null;
+    this.guias = [];
     this.modo = null;
     this.sel = null;
+    this.selRef = null;
     this.probando = false;
     this.restaurarPapel();
+    if (volver) this.restaurarDibujo();
     if (App.herramienta === 'hoja') App.seleccionar('lapiz');
     this.guardar();
     this.construirBarra();
@@ -6776,7 +6891,8 @@ const Hojas = {
     if (this.modo) this.cerrar();
     UI.cerrarPanel();
     Acciones.cancelarActual();
-    Historial.registrar();
+    // Al probar una hoja que se diseña, lo de la prueba tampoco se queda en el dibujo
+    if (probando) this.guardarDibujo(); else Historial.registrar();
     this.aplicarPapel(def.papel);
     Object.assign(this, { modo: 'resolver', def, probando, sel: null, minimizado: false });
     this.valores = { fecha: Cartela.hoy() };
@@ -6918,7 +7034,7 @@ const Hojas = {
     try {
       if (this.modo === 'diseno') { this.diseno.referencias = this.referenciasActuales(); this.diseno.papel = this.papelActual(); }
       localStorage.setItem(this.clave, JSON.stringify({ modo: this.modo, diseno: this.diseno, def: this.def, valores: this.valores,
-        probando: this.probando, configPrevia: this.configPrevia }));
+        probando: this.probando, configPrevia: this.configPrevia, dibujoPrevio: this.dibujoPrevio || null }));
     } catch (_) { /* sin almacenamiento */ }
   },
   programarGuardado() {
@@ -6939,11 +7055,12 @@ const Hojas = {
     let def = null;
     if (d.def) { try { def = this.validar(d.def); } catch (_) { def = null; } }
     this.configPrevia = d.configPrevia && typeof d.configPrevia === 'object' ? d.configPrevia : null;
+    this.dibujoPrevio = typeof d.dibujoPrevio === 'string' ? d.dibujoPrevio : null;
     if (d.modo === 'diseno' && this.diseno) this.modo = 'diseno';
     else if (d.modo === 'resolver' && def) {
       Object.assign(this, { modo: 'resolver', def, probando: !!d.probando && !!this.diseno,
         valores: d.valores && typeof d.valores === 'object' ? d.valores : { fecha: Cartela.hoy() } });
-    } else this.configPrevia = null;
+    } else { this.configPrevia = null; this.dibujoPrevio = null; }
     this.construirBarra();
     this.pintarTarjeta();
     if (this.modo === 'diseno') this.elegirSub('sel');
@@ -6971,10 +7088,7 @@ const Hojas = {
         const t = el.texto || (diseno ? 'Texto' : '');
         ctx.font = `${el.negrita ? 700 : 400} ${el.tam}px ${fuente}`;
         ctx.fillStyle = el.texto ? tinta : '#b9bccb';
-        ctx.textBaseline = 'top';
-        ctx.textAlign = el.alinear === 'centro' ? 'center' : el.alinear === 'derecha' ? 'right' : 'left';
-        const x = el.alinear === 'centro' ? el.x + el.w / 2 : el.alinear === 'derecha' ? el.x + el.w : el.x;
-        this.lineas(ctx, t, el.w).forEach((l, i) => ctx.fillText(l, x, el.y + i * el.tam * 1.3));
+        this.lineas(ctx, t, el.w).forEach((l, i) => Notacion.dibujar(ctx, l, el.x, el.w, el.y + i * el.tam * 1.3, el.alinear, el.tam));
       } else if (el.tipo === 'dato') {
         this.dibujarDato(ctx, el, fuente, tinta, suave, diseno);
       }
@@ -7763,7 +7877,7 @@ const Hojas = {
     this.cambiado();
   },
   editarTexto(el, nuevo = false) {
-    this.pedirTexto({ titulo: nuevo ? 'Texto nuevo' : 'Cambiar el texto', valor: el.texto || '', multilinea: true, max: 2000,
+    this.pedirTexto({ titulo: nuevo ? 'Texto nuevo' : 'Cambiar el texto', valor: el.texto || '', multilinea: true, max: 2000, notacion: true,
       caja: this.caja(el), alAceptar: v => {
         if (!v.trim() && nuevo) { this.diseno.elementos = this.diseno.elementos.filter(e => e !== el); this.sel = null; this.cambiado(); return; }
         if (!nuevo) Historial.registrar();
@@ -7800,12 +7914,16 @@ const Hojas = {
   },
 
   // ---------- Ventana para escribir ----------
-  pedirTexto({ titulo, valor, multilinea, max, caja, alAceptar, alCancelar }) {
+  pedirTexto({ titulo, valor, multilinea, max, caja, alAceptar, alCancelar, notacion }) {
     this.cerrarTexto();
     const f = this.ventana = document.createElement('form');
     f.className = 'caja-flotante';
     f.setAttribute('role', 'dialog');
     f.innerHTML = `<label></label>${multilinea ? '<textarea rows="4"></textarea>' : '<input type="text" autocomplete="off">'}
+      ${notacion ? `<div class="cn-fila cn-notacion" role="toolbar" aria-label="Notación de dibujo técnico">
+        <button type="button" class="te-boton" data-not="seg" title="Segmento: elige las letras (o escríbelas justo antes) y pulsa"><span class="nt-seg">AB</span> Segmento</button>
+        <button type="button" class="te-boton" data-not="ang" title="Ángulo: elige la letra del vértice (o escríbela justo antes) y pulsa"><span class="nt-ang">A</span> Ángulo</button>
+        <button type="button" class="te-boton" data-not="grado" title="Símbolo de grado">°</button></div>` : ''}
       <div class="cn-fila"><button type="submit" class="te-boton principal">Aceptar</button><button type="button" class="te-boton" data-cancelar>Cancelar</button></div>`;
     const campo = f.querySelector('input, textarea'), id = 'hoja-texto-' + Date.now();
     campo.id = id; campo.maxLength = max || 200; campo.value = valor || '';
@@ -7816,6 +7934,23 @@ const Hojas = {
     };
     f.addEventListener('submit', e => { e.preventDefault(); cerrar(true); });
     f.querySelector('[data-cancelar]').addEventListener('click', () => cerrar(false));
+    // Notación: los botones no quitan el cursor del campo
+    f.querySelectorAll('[data-not]').forEach(bt => {
+      bt.addEventListener('pointerdown', e => e.preventDefault());
+      bt.addEventListener('click', () => {
+        const ini = campo.selectionStart ?? campo.value.length, fin = campo.selectionEnd ?? ini, t = bt.dataset.not;
+        if (t === 'grado') {
+          campo.setRangeText('°', ini, fin, 'end');
+        } else {
+          const r = Notacion.aplicar(campo.value, ini, fin, t);
+          if (!r) { UI.mensaje(t === 'seg' ? 'Elige las letras del segmento (por ejemplo AB) o escríbelas justo antes del cursor y pulsa «Segmento».' : 'Elige la letra del vértice (por ejemplo A) o escríbela justo antes del cursor y pulsa «Ángulo».'); campo.focus(); return; }
+          if (r.texto.length > campo.maxLength) return;
+          campo.value = r.texto;
+          campo.setSelectionRange(r.cursor, r.cursor);
+        }
+        campo.focus();
+      });
+    });
     f.addEventListener('keydown', e => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(false); }
       if (e.key === 'Enter' && multilinea && (e.ctrlKey || e.metaKey)) { e.preventDefault(); cerrar(true); }
@@ -7838,7 +7973,7 @@ const Hojas = {
   construirBarra() {
     const b = document.getElementById('barra-hoja');
     b.textContent = '';
-    if (this.modo !== 'diseno') { b.hidden = true; return; }
+    if (this.modo !== 'diseno') { b.hidden = true; document.getElementById('paleta-hoja').hidden = true; return; }
     b.hidden = false;
     b.classList.toggle('minimizado', this.minimizado);
     const crear = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -7863,12 +7998,13 @@ const Hojas = {
     b.append(cab);
     const cuerpo = crear('div', 'te-cuerpo');
     const fila = crear('div', 'bh-fila');
-    fila.setAttribute('role', 'toolbar');
-    fila.setAttribute('aria-label', 'Elementos de la hoja');
+    const pal = document.getElementById('paleta-hoja');
+    pal.textContent = '';
+    pal.hidden = false;
     for (const [id, icono, nombre] of [['sel', 'seleccionar', 'Seleccionar y mover'], ['rect', 'rectangulo', 'Rectángulo'], ['linea', 'linea', 'Línea'], ['circulo', 'circulo', 'Circunferencia'], ['arco', 'arcoHoja', 'Arco'], ['texto', 'texto', 'Texto'], ['dato', 'dato', 'Casilla de datos']]) {
       const x = UI.crearBoton({ nombre, icono, conmutable: true, alPulsar: () => this.elegirSub(id) });
       x.dataset.sub = id;
-      fila.append(x);
+      pal.append(x);
     }
     const campo = crear('select', 'bh-select');
     campo.setAttribute('aria-label', 'Casilla que se añade');
@@ -7881,7 +8017,10 @@ const Hojas = {
     const orto = UI.crearBoton({ nombre: 'Ortogonalidad obligatoria: líneas y movimientos solo en horizontal o vertical', icono: 'orto', conmutable: true,
       alPulsar: () => { this.orto = !this.orto; orto.setAttribute('aria-pressed', this.orto); UI.mensaje(this.orto ? 'Ortogonalidad obligatoria: las líneas y los movimientos van solo en horizontal o en vertical, y los giros y los arcos de 15 en 15°.' : 'Ortogonalidad libre.'); } });
     orto.setAttribute('aria-pressed', this.orto);
-    fila.append(campo, crear('span', 'bh-sep'), iman, orto, crear('span', 'bh-sep'));
+    const sep = crear('div', 'sep');
+    pal.append(sep, iman, orto);
+    const etq = crear('span', 'bh-prop', 'Casilla nueva');
+    fila.append(etq, campo, crear('span', 'bh-sep'));
     const hoja = crear('select', 'bh-select');
     hoja.setAttribute('aria-label', 'Tamaño y orientación de la hoja');
     for (const [v, t] of this.HOJAS) { const o = crear('option', null, t); o.value = v; hoja.append(o); }
@@ -7892,7 +8031,7 @@ const Hojas = {
     cuerpo.append(fila);
     this.props = crear('div', 'bh-props');
     cuerpo.append(this.props);
-    cuerpo.append(crear('p', 'bh-nota', 'Las referencias (puntos, rectas, arcos) se dibujan con el portaminas y los instrumentos de la barra de herramientas. El papel se elige en Configuración.'));
+    cuerpo.append(crear('p', 'bh-nota', 'Los elementos de la hoja se añaden con la paleta azul, junto a la barra de herramientas; las referencias (puntos, rectas, arcos), con el portaminas y los instrumentos de la barra de herramientas. El papel se elige en Configuración.'));
     b.append(cuerpo);
     for (const t of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'dblclick'])
       b.addEventListener(t, e => e.stopPropagation(), { passive: true });
@@ -7900,7 +8039,7 @@ const Hojas = {
     this.pintarPropiedades();
   },
   marcarSub() {
-    document.querySelectorAll('#barra-hoja [data-sub]').forEach(x =>
+    document.querySelectorAll('#paleta-hoja [data-sub]').forEach(x =>
       x.setAttribute('aria-pressed', String(App.herramienta === 'hoja' && x.dataset.sub === this.sub)));
   },
   // Opciones del elemento elegido
