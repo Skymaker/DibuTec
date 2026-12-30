@@ -533,6 +533,9 @@
 <script>
 'use strict';
 
+// Familia de letra de la página, para escribir en los lienzos (leerla del estilo en cada repintado es caro)
+const fuenteDoc = () => fuenteDoc.v || (fuenteDoc.v = getComputedStyle(document.body).fontFamily);
+
 /* =====================================================================
    Iconos SVG (viewBox 24×24, trazo currentColor, relleno de acento .a)
    ===================================================================== */
@@ -1149,7 +1152,7 @@ const Cartela = {
     const c = this.caja();
     if (!c) return;
     const w = c.x1 - c.x0, h = c.y1 - c.y0, L = h;   // L: lado de la casilla del logotipo
-    const fuente = getComputedStyle(document.body).fontFamily, tinta = '#1f2433', suave = '#6a6f80';
+    const fuente = fuenteDoc(), tinta = '#1f2433', suave = '#6a6f80';
     ctx.save();
     ctx.fillStyle = Paleta.papel[Config.get('colorPapel')] || '#fff';
     ctx.fillRect(c.x0, c.y0, w, h);
@@ -1997,7 +2000,7 @@ const Lapiz = {
   rotulo(ctx, x, y, texto, dir) {
     const px = 1 / Vista.escala;
     const tx = x + dir.x * 18 * px, ty = y + dir.y * 18 * px;
-    ctx.font = `600 ${13 * px}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.font = `600 ${13 * px}px ${fuenteDoc()}`;
     const w = ctx.measureText(texto).width + 10 * px, h = 20 * px;
     ctx.fillStyle = 'rgba(45, 48, 71, .88)';
     ctx.beginPath();
@@ -2265,11 +2268,23 @@ const Dibujo = {
     if (!lista.length) return;
     const tam = Math.max(4, 12 / Vista.escala), brazo = Math.max(1.2, 4 / Vista.escala);
     ctx.save();
-    ctx.font = `600 ${tam}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.font = `600 ${tam}px ${fuenteDoc()}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    const cruces = Escena.puntos.map(p => ({ x0: p.x - brazo, y0: p.y - brazo, x1: p.x + brazo, y1: p.y + brazo }));
+    // Rejilla de celdas para no comparar cada sitio posible con todas las cruces y muestras de la hoja
+    const celda = tam * 2, rejilla = (pts) => {
+      const m = new Map();
+      for (const q of pts) { const k = Math.floor(q[0] / celda) * 65536 + Math.floor(q[1] / celda); const l = m.get(k); if (l) l.push(q); else m.set(k, [q]); }
+      return m;
+    };
+    const cerca = (m, c, d, f) => {
+      for (let i = Math.floor((c.x0 - d) / celda), i1 = Math.floor((c.x1 + d) / celda); i <= i1; i++)
+        for (let j = Math.floor((c.y0 - d) / celda), j1 = Math.floor((c.y1 + d) / celda); j <= j1; j++) {
+          const l = m.get(i * 65536 + j); if (l) for (const q of l) f(q);
+        }
+    };
+    const cruces = rejilla(Escena.puntos.map(p => [p.x, p.y]));
     const solape = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
     // Muestras de los trazos, para no escribir encima de las líneas
     const paso = tam / 3, trazos = [];
@@ -2282,7 +2297,9 @@ const Dibujo = {
       const n = Math.min(400, Math.ceil(Math.abs(b1 - b0) * a.r / paso));
       for (let k = 0; k <= n; k++) { const t = b0 + (b1 - b0) * k / n; trazos.push([a.cx + a.r * Math.cos(t), a.cy + a.r * Math.sin(t)]); }
     }
-    const tapa = c => { let m = 0; for (const [x, y] of trazos) if (x > c.x0 && x < c.x1 && y > c.y0 && y < c.y1) m++; return m; };
+    const muestras = rejilla(trazos);
+    const tapa = c => { let m = 0; cerca(muestras, c, 0, ([x, y]) => { if (x > c.x0 && x < c.x1 && y > c.y0 && y < c.y1) m++; }); return m; };
+    const cruz = { x0: 0, y0: 0, x1: 0, y1: 0 };
     const puestas = [];
     for (const e of lista) {
       const hw = ctx.measureText(e.texto).width / 2 + tam * 0.12, hh = tam * 0.42;
@@ -2291,7 +2308,7 @@ const Dibujo = {
         const caja = { x0: c.x - hw, y0: c.y - hh, x1: c.x + hw, y1: c.y + hh };
         let coste = i * 0.04 * tam * tam;                              // se prefieren los primeros sitios
         for (const k of puestas) coste += solape(caja, k) * 12;
-        for (const k of cruces) coste += solape(caja, k) * 6;
+        cerca(cruces, caja, brazo, ([x, y]) => { cruz.x0 = x - brazo; cruz.y0 = y - brazo; cruz.x1 = x + brazo; cruz.y1 = y + brazo; coste += solape(caja, cruz) * 6; });
         coste += tapa(caja) * tam * tam * 0.15;
         if (!mejor || coste < mejor.coste) mejor = { coste, c, caja };
       });
@@ -2494,7 +2511,7 @@ class Instrumento {
   // Nombre de la aplicación y tamaño del instrumento, impresos en el plástico
   dibujarRotulos(ctx) {
     if (Vista.escala < 1) return;   // demasiado pequeños para leerse
-    const fuente = getComputedStyle(document.body).fontFamily;
+    const fuente = fuenteDoc();
     ctx.fillStyle = Paleta.instrumento().tinta;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -2541,7 +2558,7 @@ class Instrumento {
       ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
     }
     ctx.stroke();
-    const fuente = getComputedStyle(document.body).fontFamily, ang = Math.atan2(d[1], d[0]);
+    const fuente = fuenteDoc(), ang = Math.atan2(d[1], d[0]);
     const texto = (t, pos, tam, alinear) => {
       ctx.save();
       ctx.translate(pos[0], pos[1]);
@@ -3103,18 +3120,32 @@ const Compas3D = {
       M.p.mina.traverse(o => { if (o.isMesh) { o.material.color.set(color); o.material.transparent = c.levantada; o.material.opacity = c.levantada ? 0.35 : 1; } });
       this.sol.position.set(c.x - 60, 160, c.y - 90);
       this.sol.target.position.set(c.x, 0, c.y);
-      Object.assign(cam, { left: -Vista.ox / s, right: (w - Vista.ox) / s, top: Vista.oy / s, bottom: -(h - Vista.oy) / s });
-      cam.position.set(0, 400, 0);
-      cam.lookAt(0, 0, 0);
-      cam.updateProjectionMatrix();
-      this.renderer.setPixelRatio(d);
-      this.renderer.setSize(w, h, false);
-      this.renderer.render(this.escena, cam);
+      // Solo se pinta el rectángulo de la pantalla que ocupan el compás y su sombra, no toda la vista
+      const W = Math.round(w * d), H = Math.round(h * d);
+      const base = new DOMMatrix([d * s, 0, 0, d * s, d * Vista.ox, d * Vista.oy]).translate(c.x, c.y).rotate(c.rot * 180 / Math.PI);
+      const z = this.zona = c.cajaEnLienzo(base, W, H, 8, true);
+      if (z.w > 0 && z.h > 0) {
+        const px = 1 / (d * s);
+        Object.assign(cam, { left: z.x0 * px - Vista.ox / s, right: (z.x0 + z.w) * px - Vista.ox / s,
+          top: Vista.oy / s - z.y0 * px, bottom: Vista.oy / s - (z.y0 + z.h) * px });
+        cam.position.set(0, 400, 0);
+        cam.lookAt(0, 0, 0);
+        cam.updateProjectionMatrix();
+        // El lienzo WebGL solo crece (cambiarle el tamaño en cada fotograma obliga a crearlo de nuevo)
+        const r = this.renderer, L = this.lienzo;
+        if (r.getPixelRatio() !== 1) r.setPixelRatio(1);
+        if (L.width < z.w || L.height < z.h) r.setSize(Math.max(L.width, Math.ceil(z.w / 64) * 64), Math.max(L.height, Math.ceil(z.h / 64) * 64), false);
+        r.setViewport(0, L.height - z.h, z.w, z.h);   // arriba a la izquierda del lienzo
+        r.render(this.escena, cam);
+      }
     }
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.lienzo, 0, 0);
-    ctx.restore();
+    const z = this.zona;
+    if (z && z.w > 0 && z.h > 0) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.lienzo, 0, 0, z.w, z.h, z.x0, z.y0, z.w, z.h);
+      ctx.restore();
+    }
     return true;
   },
 };
@@ -3338,30 +3369,55 @@ class Compas extends Instrumento {
   dibujarSombra(ctx) {
     const lienzo = ctx.canvas, W = lienzo.width, H = lienzo.height;
     if (!W || !H) return;
+    // Dirección de la luz (mm de desplazamiento por mm de altura), pasada a los ejes del compás
+    const desenfoque = Math.max(0.5, 0.5 * Vista.escala * Capas.dpr);
+    // Solo se trabaja en el rectángulo que ocupa la silueta (con holgura para el desenfoque), no en todo el lienzo
+    const { M, x0, y0, w, h } = this.cajaEnLienzo(ctx.getTransform(), W, H, Math.ceil(desenfoque * 3) + 2, false);
+    if (w <= 0 || h <= 0) return;
     const sc = this._sombra || (this._sombra = document.createElement('canvas'));
-    if (sc.width !== W || sc.height !== H) { sc.width = W; sc.height = H; }
-    const o = sc.getContext('2d');
-    o.setTransform(1, 0, 0, 1, 0, 0);
-    o.clearRect(0, 0, W, H);
+    // La silueta solo se vuelve a dibujar si algo de lo que la forma ha cambiado
+    const clave = [M.a, M.b, M.c, M.d, M.e, M.f, this.r, this.levantada, Vista.escala, x0, y0, w, h].map(v => +v === v ? v.toFixed(3) : v).join();
+    if (clave !== this._claveSombra) {
+      if (sc.width < w || sc.height < h) { sc.width = Math.max(sc.width, w); sc.height = Math.max(sc.height, h); }
+      const o = sc.getContext('2d');
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      o.clearRect(0, 0, sc.width, sc.height);
+      o.setTransform(new DOMMatrix([1, 0, 0, 1, -x0, -y0]).multiply(M));
+      this.dibujarTumbado(o, this.bisagra(1), this.pomo(1), 1);
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      o.globalCompositeOperation = 'source-in';
+      o.fillStyle = 'rgb(30, 40, 60)';
+      o.fillRect(0, 0, w, h);
+      o.globalCompositeOperation = 'source-over';
+      this._claveSombra = clave;
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 0.22;
+    ctx.filter = `blur(${desenfoque.toFixed(1)}px)`;
+    ctx.drawImage(sc, 0, 0, w, h, x0, y0, w, h);
+    ctx.restore();
+  }
+  // Rectángulo (px del lienzo W×H) que ocupa la sombra del compás y, si conCompas, también el compás.
+  // base: de los mm del compás (aguja en 0, 0; mina en r, 0) a px. M: de los mm del alzado a la sombra
+  cajaEnLienzo(base, W, H, holgura, conCompas) {
     // Dirección de la luz (mm de desplazamiento por mm de altura), pasada a los ejes del compás
     const lx = 0.375, ly = 0.56, c = Math.cos(this.rot), sn = Math.sin(this.rot);
     const Lx = lx * c + ly * sn, Ly = -lx * sn + ly * c;
     const th = this.alzado * Math.PI / 2, ct = Math.cos(th), st = Math.sin(th), grueso = 2.7;
-    o.setTransform(ctx.getTransform());
     // (x, y) del alzado → y·cos θ en la hoja, altura −y·sen θ (+ el grueso de las piezas)
-    o.transform(1, 0, -st * Lx, ct - st * Ly, grueso * Lx, grueso * Ly);
-    this.dibujarTumbado(o, this.bisagra(1), this.pomo(1), 1);
-    o.setTransform(1, 0, 0, 1, 0, 0);
-    o.globalCompositeOperation = 'source-in';
-    o.fillStyle = 'rgb(30, 40, 60)';
-    o.fillRect(0, 0, W, H);
-    o.globalCompositeOperation = 'source-over';
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 0.22;
-    ctx.filter = `blur(${Math.max(0.5, 0.5 * Vista.escala * Capas.dpr).toFixed(1)}px)`;
-    ctx.drawImage(sc, 0, 0);
-    ctx.restore();
+    const M = base.multiply(new DOMMatrix([1, 0, -st * Lx, ct - st * Ly, grueso * Lx, grueso * Ly]));
+    const xa = Math.min(-25, this.r / 2 - 30), xb = Math.max(this.r + 25, this.r / 2 + 30);
+    const ya = this.pomo(1)[1] - 8, yb = 25;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const T of conCompas ? [M, base.multiply(new DOMMatrix([1, 0, 0, ct, 0, 0]))] : [M])
+      for (const [x, y] of [[xa, ya], [xb, ya], [xa, yb], [xb, yb]]) {
+        const q = T.transformPoint(new DOMPoint(x, y));
+        x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
+      }
+    x0 = Math.max(0, Math.floor(x0) - holgura); y0 = Math.max(0, Math.floor(y0) - holgura);
+    x1 = Math.min(W, Math.ceil(x1) + holgura); y1 = Math.min(H, Math.ceil(y1) + holgura);
+    return { M, x0, y0, w: x1 - x0, h: y1 - y0 };
   }
   // Tornillo de ajuste, como el del compás 3D: una varilla de largo fijo centrada entre las pinzas (que
   // se deslizan por ella al abrir) y la rueda en medio, que gira al abrir o cerrar el compás
@@ -3567,7 +3623,7 @@ class Transportador extends Instrumento {
       ctx.closePath(); ctx.fill();
     }
     // Números: escala exterior (oscura) e interior (roja, al revés)
-    const fuente = getComputedStyle(document.body).fontFamily;
+    const fuente = fuenteDoc();
     const numero = (texto, r, g, tam, color) => {
       const p = pt(r, g);
       ctx.save();
